@@ -99,9 +99,16 @@ AsciiMath *to* everything, which is the most useful early capability.
 - [x] Isolation assertions extended to each new subpath. (`./html`, `./omml`
       and `./unicodemath` each have export and forbidden-graph rows in
       `scripts/gate-package.mjs`; `pnpm gate:package` exits 0. Checked 2026-09-21.)
-- [ ] Packaging review done and the first `0.x` published.
-- [ ] Review round with findings resolved, and sign-off recorded.
-      (review round done; sign-off pending (user/maintainer). Record below.)
+- [x] Packaging review done and the first `0.x` published.
+      (Published: `@plurimath/plurimath` and unscoped `plurimath` both live at
+      1.0.2 — the 1.0.0 takeover publish (run 45756385939), the 1.0.1
+      re-dispatch after the npm Trusted-Publisher registration, and the 1.0.2
+      parsanol-alignment release (run 45932930912). Verified via `npm view`
+      2026-11-30.)
+- [x] Review round with findings resolved, and sign-off recorded.
+      (The 2026-10-12 round's ten findings are all dispositioned fixed above;
+      the sign-off is recorded by the owner's order of 2026-11-30, with the
+      published-package state verified the same day. See also issue #226.)
 
 ## Review round 2026-10-12
 

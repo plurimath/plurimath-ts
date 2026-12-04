@@ -2,7 +2,9 @@
  * GENERATED FILE — do not edit, regenerate.
  *
  * Emitted by scripts/generate-formatting-data.rb from the Plurimath Ruby gem, the oracle
- * (ARCHITECTURE.md §1).
+ * (ARCHITECTURE.md §1), and from the Ruby engine's number-formatter
+ * export (`test/fixtures/number-formatter/number-formatter.json`, a byte-identical copy of
+ * plurimath-testsuite's `exports/number-formatter.json`).
  *
  * What every file under `src/formatting/generated/` was generated from.
  *
@@ -17,6 +19,15 @@
  * point would let a change to a shared file move the table while the
  * recorded hash stayed identical.
  *
+ * The `oracle*` fields name the gem the parse-time tables were measured
+ * with. The `export*` fields name the export the formatter tables were
+ * read from: its path and hash, the testsuite commit the copy was taken
+ * from, and the Ruby commit, version, interpreter, rhoella version,
+ * generator hash and case-table hash the export itself records.
+ * `exportVerified` says whether the loaded oracle carried the
+ * number-authority surface, so the export's sections and cases were
+ * re-derived and compared before emission.
+ *
  * Otherwise deliberately path-free: dirty file lists would churn on every
  * unrelated edit.
  */
@@ -29,6 +40,16 @@ export interface FormattingGeneratedProvenance {
   readonly oracleCommit: string;
   readonly oracleClean: boolean;
   readonly generatorClean: boolean;
+  readonly exportPath: string;
+  readonly exportSha256: string;
+  readonly exportTestsuiteCommit: string;
+  readonly exportOracleVersion: string;
+  readonly exportOracleCommit: string;
+  readonly exportRubyVersion: string;
+  readonly exportRhoellaVersion: string;
+  readonly exportGeneratorSha256: string;
+  readonly exportCaseTableSha256: string;
+  readonly exportVerified: boolean;
   readonly rubyEngine: string;
   readonly rubyVersion: string;
   readonly committable: boolean;
@@ -51,7 +72,7 @@ export const FORMATTING_GENERATED_PROVENANCE: FormattingGeneratedProvenance = {
     ],
     [
       "scripts/generate-formatting-data.rb",
-      "283f54f96b58f4f1c6cef564a8771d51b8df75d06d6a2c26c372d25c3c7e5b0b",
+      "66864cd66b71f2218f9902d1b6f82e898c598327a52a95422582250ee5adfef5",
     ],
     [
       "scripts/oracle-model-fields.rb",
@@ -59,11 +80,21 @@ export const FORMATTING_GENERATED_PROVENANCE: FormattingGeneratedProvenance = {
     ],
   ]),
   oracle: "plurimath",
-  oracleVersion: "0.11.20",
-  oracleCommit: "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4",
+  oracleVersion: "0.12.4",
+  oracleCommit: "a83ee452ede56793499af96db975e51e7343be65",
   oracleClean: true,
   generatorClean: true,
+  exportPath: "test/fixtures/number-formatter/number-formatter.json",
+  exportSha256: "13500abbb8fbaf31350a97bfe18a9d2b52d095f9cded0854126547c4eed96a3b",
+  exportTestsuiteCommit: "750ff4825e4c62ea27bf182b181ddac947083423",
+  exportOracleVersion: "0.12.4",
+  exportOracleCommit: "a83ee452ede56793499af96db975e51e7343be65",
+  exportRubyVersion: "ruby 4.0.7 (2026-09-15 revision 229531a6cf) +PRISM [arm64-darwin23]",
+  exportRhoellaVersion: "0.2.2",
+  exportGeneratorSha256: "d43e3c80438cf66cd2de6c0c132167a282b7af3f6cc5a6a804be2ba74d880a3f",
+  exportCaseTableSha256: "31d8ecd7a8be74e4f734213b2feeebf301d208fa2ba13e76e601c2b59c80d216",
+  exportVerified: true,
   rubyEngine: "ruby",
-  rubyVersion: "4.0.1",
+  rubyVersion: "4.0.7",
   committable: true,
 };

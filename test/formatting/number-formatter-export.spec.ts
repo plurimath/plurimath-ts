@@ -38,6 +38,7 @@ interface ExportedCase {
   readonly id: string;
   readonly profile: string;
   readonly locale: string;
+  // biome-ignore lint/style/useNamingConvention: the export's keys are the gem's.
   readonly localize_number: string | null;
   readonly symbols: Readonly<Record<string, string | number>>;
   readonly authority: string | null;
@@ -53,6 +54,7 @@ interface ExportDocument {
   readonly provenance: {
     readonly commit: string;
     readonly version: string;
+    // biome-ignore lint/style/useNamingConvention: the export's keys are the gem's.
     readonly case_table_sha256: string;
   };
   readonly cases: readonly ExportedCase[];
@@ -75,7 +77,11 @@ const bytes = readFileSync(EXPORT_PATH);
 const EXPORT = JSON.parse(bytes.toString("utf8")) as ExportDocument;
 const SIDECAR = JSON.parse(readFileSync(SIDECAR_PATH, "utf8")) as {
   readonly source: { readonly commit: string };
-  readonly payload: { readonly sha256: string; readonly case_table_sha256: string };
+  readonly payload: {
+    readonly sha256: string;
+    // biome-ignore lint/style/useNamingConvention: the sidecar's keys are as written.
+    readonly case_table_sha256: string;
+  };
 };
 
 /**
@@ -90,7 +96,9 @@ function caseTableDigest(cases: readonly ExportedCase[]): string {
     );
     return JSON.stringify(input, sortNestedKeys);
   });
-  return createHash("sha256").update(`[${inputs.join(",")}]`).digest("hex");
+  return createHash("sha256")
+    .update(`[${inputs.join(",")}]`)
+    .digest("hex");
 }
 
 /** JSON.stringify visits objects in insertion order; sort each one like Ruby does. */
@@ -141,7 +149,8 @@ function translateKeys(hash: Readonly<Record<string, string | number>>): Record<
   return Object.fromEntries(
     Object.entries(hash).map(([key, value]) => {
       const name = OPTION_VOCABULARY.get(key);
-      if (name === undefined) throw new Error(`the export key ${JSON.stringify(key)} has no port name`);
+      if (name === undefined)
+        throw new Error(`the export key ${JSON.stringify(key)} has no port name`);
       return [name, value];
     }),
   );

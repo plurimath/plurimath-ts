@@ -129,7 +129,9 @@ describe("parseStringFormat (SymbolResolver#localize_number_symbols)", () => {
 describe("option validation", () => {
   const refuses = (formatter: FormatterOptions) => {
     expect(() => resolveNumberFormat(formatter, "omml")).toThrow(RenderError);
-    expect(() => resolveNumberFormat(formatter, "omml")).toThrow(/formatter option :localize_number/);
+    expect(() => resolveNumberFormat(formatter, "omml")).toThrow(
+      /formatter option :localize_number/,
+    );
   };
 
   it("refuses a non-string template, as NumberFormatter#validated_localize_number does", () => {

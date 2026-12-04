@@ -25,6 +25,7 @@
 
 export type { ConfigurationErrorType, FormattingErrorCode } from "./errors";
 export { ConfigurationError, UnsupportedLocaleError } from "./errors";
+export { OPTION_VOCABULARY } from "./generated/option-vocabulary";
 export type { LocaleKey, LocaleOptions } from "./locales";
 export {
   DEFAULT_DECIMAL_MARKER,
@@ -61,4 +62,3 @@ export {
   isFormattedNotation,
 } from "./numbers/notation";
 export type { TextTarget } from "./numbers/text-renderer";
-export { OPTION_VOCABULARY } from "./generated/option-vocabulary";

@@ -82,6 +82,8 @@ describe("parseStringFormat (SymbolResolver#localize_number_symbols)", () => {
     expect(parseStringFormat("#,##0.### #")).toStrictEqual({
       decimal: ".",
       groupDigits: 3,
+      secondaryGroupDigits: 0,
+      minimumGroupingDigits: 1,
       fractionGroupDigits: 3,
       group: ",",
       fractionGroup: "\u00a0",
@@ -103,6 +105,8 @@ describe("parseStringFormat (SymbolResolver#localize_number_symbols)", () => {
     expect(parseStringFormat("\u{1F600}##0\u{1F601}##\u{1F602}")).toStrictEqual({
       decimal: "\u{1F601}",
       groupDigits: 3,
+      secondaryGroupDigits: 0,
+      minimumGroupingDigits: 1,
       fractionGroupDigits: 2,
       group: "\u{1F600}",
       fractionGroup: "\u{1F602}",
@@ -113,6 +117,8 @@ describe("parseStringFormat (SymbolResolver#localize_number_symbols)", () => {
     expect(parseStringFormat("##0.#")).toStrictEqual({
       decimal: ".",
       groupDigits: 3,
+      secondaryGroupDigits: 0,
+      minimumGroupingDigits: 1,
       fractionGroupDigits: 1,
       group: "",
       fractionGroup: "",
@@ -123,7 +129,7 @@ describe("parseStringFormat (SymbolResolver#localize_number_symbols)", () => {
 describe("option validation", () => {
   const refuses = (formatter: FormatterOptions) => {
     expect(() => resolveNumberFormat(formatter, "omml")).toThrow(RenderError);
-    expect(() => resolveNumberFormat(formatter, "omml")).toThrow(/formatter\.stringFormat/);
+    expect(() => resolveNumberFormat(formatter, "omml")).toThrow(/formatter option :localize_number/);
   };
 
   it("refuses a non-string template, as NumberFormatter#validated_localize_number does", () => {

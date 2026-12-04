@@ -39,6 +39,13 @@ const LOCALIZE_NUMBER_PATTERN =
 export interface StringFormatOverrides {
   readonly decimal: string;
   readonly groupDigits: number;
+  /**
+   * The template states the grouping completely — one size, from
+   * `minimum_grouping_digits: 1` on — so it overrides the locale's secondary
+   * size and `minimumGroupingDigits` (`symbol_resolver.rb`).
+   */
+  readonly secondaryGroupDigits: 0;
+  readonly minimumGroupingDigits: 1;
   readonly fractionGroupDigits: number;
   readonly group: string;
   readonly fractionGroup: string;
@@ -65,6 +72,8 @@ export function parseStringFormat(template: string): StringFormatOverrides | nul
   return {
     decimal: groups.decimal as string,
     groupDigits: characterCount(groups.groupdigits as string),
+    secondaryGroupDigits: 0,
+    minimumGroupingDigits: 1,
     fractionGroupDigits: characterCount(groups.fractdigits as string),
     group: normalizeSpace(groups.group ?? ""),
     fractionGroup: normalizeSpace(groups.fractgroup ?? ""),

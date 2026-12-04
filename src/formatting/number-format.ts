@@ -1,52 +1,66 @@
 /**
- * B2's first two slices of the per-call `formatter:` render option
- * (TODO.plan/feature-roadmap.md, "Number formatting"; TODO.plan/
- * open-decisions.md, "Number-formatter API shape"): `Formatter::Standard`'s
- * `DEFAULT_OPTIONS` and `SymbolResolver`'s locale-symbol substitution, cut
- * down to what these slices measure — the decimal marker, the group marker
- * and integer-side digit grouping (`Integer#format_groups` with the default
- * padding, which is a no-op), plus fraction-side grouping
- * (`Fraction#format_groups`/`#change_format`, `fraction_group`/
- * `fraction_group_digits`).
+ * The per-call `formatter:` render option — a 1:1 port of the gem's two
+ * number-formatter entry points, `Formatter::Standard.new(locale:,
+ * string_format:, options:, precision:)` (the `standard` profile, the default)
+ * and `Plurimath::NumberFormatter.new(locale, localize_number:, symbols:,
+ * precision:, authority:, format:)` (the `base` profile, `profile: "base"`),
+ * each with `localized_number`'s per-call keywords (`NumberFormatCall`).
+ * `resolveNumberFormat` below is construction and call fused, because a render
+ * resolves its formatter once and applies it to every number.
  *
- * Since B2's numeric-pipeline slice this also covers `precision` (keyword and
- * `options.precision`), `significant`, `digitCount`, `padding`/`paddingDigits`/
- * `paddingGroupDigits` and `numberSign` — the digit model is `numbers/`
- * (`Source` -> `NumberParts` -> `FormattedNumber`, `numbers/number-renderer.ts`),
- * and `applyNumberFormat` below is its text rendering.
+ * **The option vocabulary** is `Formatter::Standard::DEFAULT_OPTIONS`
+ * (`standard.rb` — the SSOT every engine mirrors): the decimal and group
+ * markers, integer- and fraction-side grouping (`Integer#format_groups`,
+ * `Fraction#format_groups`), the digit-shaping keys (`precision`, `significant`,
+ * `digitCount`, padding, `numberSign`), the notation keys (`notation`, `e`,
+ * `times`, `exponentSign`), and since the number-authority work
+ * `hanging`, `secondaryGroupDigits` and `minimumGroupingDigits` (CLDR grouping
+ * config, `numbers/integer.ts`). Base notation (`base`, `basePrefix`,
+ * `basePostfix`, `hexCapital`) is accepted as the gem's `FormatOptions` takes
+ * it. The two reserved keys — `authority` (a number authority) and `format`
+ * (the name of one of its formats) — travel in the `options` hash for the
+ * standard profile and as their own keywords for the base one, exactly as the
+ * gem's two constructors take them.
  *
- * Notation (`notation`: `e`/`scientific`/`engineering`, with `e`, `times` and
- * `exponentSign`) is `numbers/notation.ts`'s: the gem branches to it before
- * the numeric pipeline and localizes the coefficient back through it.
+ * **The symbol layers**, low → high (`SymbolResolver#resolve`,
+ * `numbers/symbol-resolver.ts`): the locale's CLDR number config (generated
+ * from the Ruby SSOT's export, `generated/locale-number-config.ts`) ⊕ the
+ * profile's defaults (`Formatter::Standard`'s own values, `defaults:` —
+ * nothing under the base profile) ⊕ the number authority (`numbers/
+ * authorities.ts`: its `inherits` parents, its `languages[locale]`, its own
+ * options, then the named format with its `extends` chain) ⊕ the caller's
+ * symbols ⊕ the `stringFormat` template ⊕ the per-call inline `format` options.
+ * Every layer is validated as one merged set, as `FormatOptions` does.
  *
- * Since B2's base slice it also covers base notation (`base` 2/8/10/16,
- * `basePrefix`, `basePostfix`, `hexCapital`) — `numbers/base-notation.ts` —
- * under the numeric pipeline and under notation alike (the coefficient is
- * converted to the base).
+ * **Refusals.** The formatter-option family — an invalid value for a
+ * formatter option, the padding conflict, an unknown authority or format —
+ * is the gem's `ConfigurationError`, text for text (`./errors.ts`), because
+ * every engine must refuse the same way. The port's own `RenderError` wording
+ * stays for what the gem does not raise: an option KEY this port does not
+ * accept (`assertKnownOptions`), a typed value the gem would coerce (a numeric
+ * String for a count, a non-Boolean non-String for a separator), an
+ * unsupported base (`UnsupportedBase`), a non-numeric number value.
  *
- * `stringFormat` (the gem's `string_format:`) is `./string-format.ts`'s: a
- * template whose first match overrides five symbols, merged over every other
- * symbol layer (`resolveNumberFormat` below).
- *
- * **Locale.** `formatter.locale` is accepted and INERT, byte-for-byte as in
- * the oracle (v0.11.6, `00c52783`). `Formatter::Standard#set_default_options`
- * fills every `DEFAULT_OPTIONS` key — `decimal: "."` and `group: ","`
- * included — before `SymbolResolver#resolve` merges a locale's
- * `SupportedLocales` entry underneath, so the locale's `decimal`/`group`
- * (the only two keys any of the 96 entries carries) are always overwritten.
- * `Standard.new(locale: "de")` therefore renders `1234567.891` as
- * `"1,234,567.891"`, exactly like `"en"`. `NumberFormatter#supported_locale`
- * falls back to `:en` for anything else (unknown strings, `nil`, non-strings)
- * and never raises, so this port never refuses a `locale` value either.
- * The port reproduces that on purpose: it stays byte-exact with the oracle,
- * and the gem's defect is logged in TODO.plan/deferred.md ("Formatter::
- * Standard ignores locale") to be fixed in both the gem and this port once
- * the byte-identical structure is complete. `formatter.options.decimal`/
- * `group` are the only way to change the symbols.
+ * **Locale.** `NumberFormatter#supported_locale` falls back to `en` for
+ * anything the table lacks (unknown strings, `null`, non-strings) and never
+ * raises, so this port never refuses a `locale` value either. Under the
+ * standard profile the locale's `decimal`/`group`/grouping are still INERT —
+ * byte-exact with the gem: `Formatter::Standard`'s defaults layer states all
+ * of them, so `Standard.new(locale: "de")` renders `1234567.891` as
+ * `"1,234,567.891"`, exactly like `"en"` (the gem's defect is logged in
+ * TODO.plan/deferred.md, "Formatter::Standard ignores locale"). Under the base
+ * profile the locale layer is live: `hi` groups `1234567` as `12,34,567` and
+ * `es` leaves `1234` ungrouped (`minimumGroupingDigits` 2). `formatter.locale`
+ * names a locale of the generated table — the 96 `SupportedLocales` entries;
+ * the gem, reading rhoella at runtime, accepts every CLDR locale it carries.
  */
 
 import { RenderError } from "../core/errors";
 import { assertKnownOptions } from "../core/render-options";
+import { conflictingFormatterOptions, invalidFormatterOption } from "./errors";
+import { STANDARD_DEFAULT_OPTIONS } from "./generated/default-options";
+import { LOCALE_NUMBER_CONFIGS } from "./generated/locale-number-config";
+import { authorityOptionsFor } from "./numbers/authorities";
 import {
   DEFAULT_BASE,
   DEFAULT_BASE_PREFIXES,
@@ -56,6 +70,7 @@ import {
   resolveBaseNotation,
 } from "./numbers/base-notation";
 import { type FormattedNumber, formattedNumberText } from "./numbers/formatted-number";
+import { HANGING_MODES, type Hanging } from "./numbers/integer";
 import {
   type FormattedNotation,
   formattedExponent,
@@ -67,56 +82,86 @@ import {
   renderNotation,
 } from "./numbers/notation";
 import { formatNumber, type NumericOptions } from "./numbers/number-renderer";
+import {
+  mergeSymbols,
+  resolveSymbols,
+  type SymbolHash,
+  type SymbolLayers,
+} from "./numbers/symbol-resolver";
 import { renderNumberText, semanticBaseParts, type TextTarget } from "./numbers/text-renderer";
-import { parseStringFormat } from "./string-format";
 
-/** `Formatter::Standard::DEFAULT_OPTIONS[:group_digits]`. */
+/** `FormatOptions::DEFAULT_GROUP_DIGITS` (`format_options.rb:12`) — the fallback when no layer states `group_digits`. */
 const DEFAULT_GROUP_DIGITS = 3;
 /** `FormatOptions::DEFAULT_PADDING` (`format_options.rb:13`). */
 const DEFAULT_PADDING = "0";
-/**
- * `FormatOptions#fraction_group`/`#fraction_group_digits`
- * (`format_options.rb:69-75`) do read with no default of their own —
- * `fraction_group` falls back to `""` (`separator_option` on a missing key),
- * `fraction_group_digits` to `nil` (`integer_option` with no `default:`
- * kwarg) — but by the time a call reaches `FormatOptions`, the gem's public
- * `Formatter::Standard` class (the class this port's `formatter:` shape
- * mirrors) has already filled both in: `Standard::DEFAULT_OPTIONS` sets
- * `fraction_group_digits: 3` and `fraction_group: "'"`, applied by
- * `Standard#set_default_options` unless the caller's own options hash
- * already has the key. So fraction-side grouping IS on by default — live
- * oracle check: `Formatter::Standard.new.format`-equivalent call on
- * `"1.123456"` answers `"1.123'456"`, not `"1.123456"`. This is a real
- * default, taken straight from `Standard::DEFAULT_OPTIONS`.
- */
-const DEFAULT_FRACTION_GROUP_MARKER = "'";
-const DEFAULT_FRACTION_GROUP_DIGITS = 3;
-
-/** `Formatter::Standard::DEFAULT_OPTIONS[:decimal]`. */
+/** `FormatOptions::DEFAULT_DECIMAL` (`format_options.rb:9`). */
 const DEFAULT_DECIMAL_MARKER = ".";
-/** `Formatter::Standard::DEFAULT_OPTIONS[:group]`. */
+/** `FormatOptions::DEFAULT_GROUP` (`format_options.rb:11`). */
 const DEFAULT_GROUP_MARKER = ",";
 
 /**
- * The `formatter.options` fields the numeric pipeline implements — `Formatter::
- * Standard::DEFAULT_OPTIONS`' decimal/group/group_digits triple, the
- * fraction-side grouping pair, and the digit-shaping keys `precision`,
- * `significant`, `digit_count`, `padding`, `padding_digits`,
- * `padding_group_digits` and `number_sign`, the notation keys `notation`,
- * `e`, `times` and `exponent_sign`, and the base keys `base`, `base_prefix`,
- * `base_postfix` and `hex_capital`. Every key that hash accepts is accepted
- * here; an unknown key is refused by `assertKnownOptions` below, never
- * silently accepted and ignored.
- *
- * `times: null` is the gem's explicit `nil` (`FormatOptions#times` then falls
- * back to `"\u00d7"`), where an absent or `undefined` key takes `Standard`'s
- * `"x"`. `e: null` and `exponentSign: null` fall back to the same values an
- * absent key gives.
+ * `Formatter::Standard#apply_default_symbols` (`standard.rb:65`): the
+ * `DEFAULT_OPTIONS` keys that form the profile's `defaults:` layer — every
+ * key of the vocabulary but `precision` and `digitCount`, which the profile
+ * leaves to the caller and to the resolver. The values are the generated
+ * `STANDARD_DEFAULT_OPTIONS` (`Formatter::Standard::DEFAULT_OPTIONS`), which is
+ * why fraction-side grouping is ON by default under this profile and OFF under
+ * the base one (`fraction_group`/`fraction_group_digits` have no `FormatOptions`
+ * fallback of their own).
+ */
+const DEFAULTS_LAYER_KEYS = [
+  "fractionGroupDigits",
+  "fractionGroup",
+  "exponentSign",
+  "groupDigits",
+  "secondaryGroupDigits",
+  "minimumGroupingDigits",
+  "hanging",
+  "padding",
+  "numberSign",
+  "significant",
+  "notation",
+  "decimal",
+  "group",
+  "times",
+  "e",
+] as const;
+
+function standardDefaults(): SymbolHash {
+  const defaults: Record<string, unknown> = {};
+  for (const key of DEFAULTS_LAYER_KEYS) defaults[key] = STANDARD_DEFAULT_OPTIONS[key];
+  return defaults;
+}
+
+/**
+ * The `formatter.options` fields the numeric pipeline implements —
+ * `Formatter::Standard::DEFAULT_OPTIONS`' vocabulary (`FormatterSymbolOptions`'s
+ * members) and the base keys `base`, `basePrefix`, `basePostfix` and
+ * `hexCapital`. Every key the hash accepts is accepted here; an unknown key is
+ * refused by `assertKnownOptions` below, never silently accepted and ignored.
  */
 export interface FormatterSymbolOptions {
   readonly decimal?: string;
   readonly group?: string;
   readonly groupDigits?: number;
+  /**
+   * CLDR `secondaryGroupingSize`: the width of every integer group above the
+   * least-significant one (the Indian 3-2-2 pattern); `0`, the default, is none.
+   */
+  readonly secondaryGroupDigits?: number;
+  /**
+   * CLDR `minimumGroupingDigits` (UTS #35): a number with fewer than this many
+   * digits plus `groupDigits` is not grouped at all; `1`, the default, is the
+   * CLDR default.
+   */
+  readonly minimumGroupingDigits?: number;
+  /**
+   * `Formatter::Standard::DEFAULT_OPTIONS[:hanging]` — `"isolate"` (the
+   * default) keeps a lone leading digit on its own (`1 234`); `"fold"` merges
+   * it into the next group (`1234`, BIPM SI Brochure §5.4.4). Anything else is
+   * the gem's `invalid_formatter_option` refusal.
+   */
+  readonly hanging?: string | null;
   readonly fractionGroup?: string;
   readonly fractionGroupDigits?: number;
   readonly precision?: number | null;
@@ -137,16 +182,37 @@ export interface FormatterSymbolOptions {
   readonly basePostfix?: string | null;
   /** `true`, `"numbers_only"`, or anything else for none (`false`, `null`). */
   readonly hexCapital?: boolean | string | null;
+  /**
+   * Reserved (`Formatter::Standard#initialize`): the number authority the
+   * profile typesets under — `metanorma`, `iso-80000-1`, `iso-2533`, `itu`,
+   * `si-brochure`, `plain` (`numbers/authorities.ts`). `null` is none.
+   */
+  readonly authority?: string | null;
+  /**
+   * Reserved (`Formatter::Standard#initialize`): the name of one of the
+   * authority's formats (`"iso-5"`, `"iso_5"` — names normalize `_` to `-`),
+   * resolved under every call's inline options. A name without an authority
+   * names nothing and is refused, as `NumberFormatter#named_format` does.
+   */
+  readonly format?: string | null;
 }
 
 /**
  * The `formatter:` render option — `Formatter::Standard.new(locale:,
- * string_format:, options:, precision:)`'s keyword shape, ported field for
- * field (TODO.plan/open-decisions.md, "plain options object", not a class
- * instance).
+ * string_format:, options:, precision:)`'s keyword shape (the default
+ * profile), or `NumberFormatter.new`'s under `profile: "base"` (TODO.plan/
+ * open-decisions.md, "plain options object", not a class instance). The two
+ * profiles' members are the facade contract's: `locale`, `precision`,
+ * `stringFormat` and `options` for the standard one; `locale`, `precision`,
+ * `localizeNumber`, `localizerSymbols`, `authority` and `format` for the base
+ * one. A key of the other profile is refused by name.
  */
-export interface FormatterOptions {
-  /** Accepted and inert: see the module header ("Locale"). */
+export type FormatterOptions = StandardFormatterOptions | BaseFormatterOptions;
+
+export interface StandardFormatterOptions {
+  /** Omitted is the standard profile. */
+  readonly profile?: "standard" | null;
+  /** A locale of the generated table; anything else is `en`. See the module header ("Locale"). */
   readonly locale?: unknown;
   readonly options?: FormatterSymbolOptions | null;
   readonly precision?: number | null;
@@ -158,25 +224,70 @@ export interface FormatterOptions {
   readonly stringFormat?: string | null;
 }
 
+export interface BaseFormatterOptions {
+  readonly profile: "base";
+  readonly locale?: unknown;
+  readonly precision?: number | null;
+  /** `NumberFormatter` `localize_number:` — the template. */
+  readonly localizeNumber?: string | null;
+  /** `NumberFormatter` `symbols:` — the caller's override symbols. */
+  readonly localizerSymbols?: FormatterSymbolOptions | null;
+  /** `NumberFormatter` `authority:`. */
+  readonly authority?: string | null;
+  /** `NumberFormatter` `format:` — a named format of the authority. */
+  readonly format?: string | null;
+}
+
+/**
+ * `NumberFormatter#localized_number(number, locale:, precision:, format:,
+ * authority:)` — the per-call keywords. An omitted keyword is the formatter's
+ * own. `format` is the inline options hash or, with an authority selected, the
+ * name of one of its formats; a String without an authority is refused.
+ */
+export interface NumberFormatCall {
+  readonly locale?: unknown;
+  readonly precision?: number | null;
+  readonly format?: FormatterSymbolOptions | string | null;
+  readonly authority?: string | null;
+}
+
 /** What a text renderer's `Number` kind file needs to render one value. */
 export interface NumberFormat extends NumericOptions, NotationFormat {
   readonly decimal: string;
   readonly group: string;
   readonly groupDigits: number;
+  readonly hanging: Hanging;
+  readonly secondaryGroupDigits: number;
+  readonly minimumGroupingDigits: number;
   readonly fractionGroup: string;
   readonly fractionGroupDigits: number;
 }
 
+/** The standard profile's members (`Formatter::Standard.new`'s keywords, plus the profile itself). */
 const ACCEPTED_FORMATTER_KEYS: readonly string[] = [
+  "profile",
   "locale",
   "options",
   "precision",
   "stringFormat",
 ];
+/** The base profile's members (`NumberFormatter.new`'s keywords, plus the profile itself). */
+const ACCEPTED_BASE_FORMATTER_KEYS: readonly string[] = [
+  "profile",
+  "locale",
+  "precision",
+  "localizeNumber",
+  "localizerSymbols",
+  "authority",
+  "format",
+];
 const ACCEPTED_SYMBOL_KEYS: readonly string[] = [
   "decimal",
   "group",
   "groupDigits",
+  "secondaryGroupDigits",
+  "minimumGroupingDigits",
+  "hanging",
   "fractionGroup",
   "fractionGroupDigits",
   "precision",
@@ -194,121 +305,149 @@ const ACCEPTED_SYMBOL_KEYS: readonly string[] = [
   "basePrefix",
   "basePostfix",
   "hexCapital",
+  "authority",
+  "format",
 ];
 
 /**
- * `NumberFormatter#validated_localize_number` (`number_formatter.rb:125`): nil
- * or a String; anything else (a Symbol included — measured, `:"#,##0.## #"`
- * raises) is `ConfigurationError` (`invalid_formatter_option`).
+ * The port-only refusals: a value the gem would coerce or stringify (`Integer`
+ * from a numeric String, `to_s` from a non-Boolean non-String separator) but
+ * this port's typed options do not carry. Not a `ConfigurationError` — the gem
+ * raises nothing for these.
+ */
+function untypedOption(
+  camelKey: string,
+  value: unknown,
+  expected: string,
+  format: string,
+): RenderError {
+  return new RenderError(
+    `formatter.options.${camelKey}: ${JSON.stringify(value)} is not ${expected} — the gem coerces it; ` +
+      "this port's options are typed, so it is refused rather than coerced",
+    format,
+    "unknown",
+  );
+}
+
+/**
+ * `NumberFormatter#validated_symbols` / `Formatter::Standard#validated_options`
+ * (`number_formatter.rb:214`, `standard.rb:55`): nil or a Hash — anything
+ * else is `ConfigurationError` (`invalid_formatter_option`, `expected "a Hash"`).
+ * Every key of the Hash is then checked by name, like every other option.
+ */
+function hashOption(
+  value: unknown,
+  rubyKey: string,
+  expected: string,
+  format: string,
+): SymbolHash | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw invalidFormatterOption(rubyKey, value, expected, format);
+  }
+  assertKnownOptions(value, ACCEPTED_SYMBOL_KEYS, format);
+  return value as SymbolHash;
+}
+
+/**
+ * `NumberFormatter#validated_localize_number` (`number_formatter.rb:206`): nil
+ * or a String; anything else is `ConfigurationError` (`invalid_formatter_option`).
  */
 function stringFormatOption(value: unknown, format: string): string | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== "string") {
-    throw new RenderError(
-      `formatter.stringFormat: ${JSON.stringify(value)} is not a string — the gem raises ` +
-        "ConfigurationError (invalid_formatter_option) for anything but a String or nil",
-      format,
-      "unknown",
-    );
+    throw invalidFormatterOption("localize_number", value, "a String", format);
   }
   return value;
 }
 
 /**
- * `FormatOptions#integer_option` (`format_options.rb:174`): a count must be a
- * non-negative integer. Absent or `null` is the default; the gem's
- * numeric-String/Symbol coercion is not ported (this port's options are
- * typed numbers), so a string is refused rather than coerced.
+ * `FormatOptions#integer_option` (`format_options.rb:201`): a count must be a
+ * non-negative Integer — a Float is refused plain, a negative one with the
+ * "non-negative integer" expectation; a Boolean or any other type the gem
+ * cannot `Integer()` is refused plain. A numeric String the gem coerces
+ * (`Integer("3")`) is this port's own refusal (`untypedOption`).
  */
-function countOption(value: unknown, key: string, fallback: number, format: string): number {
+function countOption(
+  value: unknown,
+  camelKey: string,
+  rubyKey: string,
+  fallback: number,
+  format: string,
+): number {
   if (value === undefined || value === null) return fallback;
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
-    throw new RenderError(
-      `formatter.options.${key}: ${JSON.stringify(value)} is not a non-negative integer`,
-      format,
-      "unknown",
-    );
+  if (typeof value === "number") {
+    if (!Number.isInteger(value)) throw invalidFormatterOption(rubyKey, value, null, format);
+    if (value < 0) throw invalidFormatterOption(rubyKey, value, "a non-negative integer", format);
+    return value;
   }
-  return value;
+  if (typeof value === "string") {
+    throw untypedOption(camelKey, value, "a non-negative integer", format);
+  }
+  throw invalidFormatterOption(rubyKey, value, null, format);
 }
 
 /**
- * `FormatOptions#padding` (`format_options.rb:113`): the first character of
- * the given string; absent, `null` and `""` all mean `"0"`.
+ * `FormatOptions#padding` (`format_options.rb:140`): the first character of
+ * the given string; absent, `null` and `""` all mean `"0"`. A Boolean is the
+ * gem's `invalid_formatter_option` (`separator_option`); any other type the gem
+ * stringifies is this port's own refusal.
  */
 function paddingOption(value: unknown, format: string): string {
   if (value === undefined || value === null) return DEFAULT_PADDING;
-  if (typeof value !== "string") {
-    throw new RenderError(
-      `formatter.options.padding: ${JSON.stringify(value)} is not a string`,
-      format,
-      "unknown",
-    );
-  }
+  if (typeof value === "boolean") throw invalidFormatterOption("padding", value, null, format);
+  if (typeof value !== "string") throw untypedOption("padding", value, "a string", format);
   return value === "" ? DEFAULT_PADDING : ([...value][0] as string);
 }
 
 /**
- * `FormatOptions#number_sign` (`format_options.rb:109`, `symbol_option`): a
- * String or Symbol, or absent. Any string is accepted, as the gem does — only
- * `"plus"` changes the output (`FormattedNumber#sign_text`).
- */
-function numberSignOption(value: unknown, format: string): string | null {
-  if (value === undefined || value === null) return null;
-  if (typeof value !== "string") {
-    throw new RenderError(
-      `formatter.options.numberSign: ${JSON.stringify(value)} is not a string`,
-      format,
-      "unknown",
-    );
-  }
-  return value;
-}
-
-/**
- * `FormatOptions#symbol_option` (`format_options.rb:213`): a String or Symbol,
+ * `FormatOptions#symbol_option` (`format_options.rb:240`): a String or Symbol,
  * or absent; anything else raises `invalid_formatter_option`. `null` is the
  * gem's nil and reads as absent.
  */
-function symbolOption(value: unknown, key: string, format: string): string | null {
+function symbolOption(value: unknown, rubyKey: string, format: string): string | null {
   if (value === undefined || value === null) return null;
-  if (typeof value !== "string") {
-    throw new RenderError(
-      `formatter.options.${key}: ${JSON.stringify(value)} is not a string`,
-      format,
-      "unknown",
-    );
-  }
+  if (typeof value !== "string") throw invalidFormatterOption(rubyKey, value, null, format);
   return value;
 }
 
 /**
- * `FormatOptions#separator_option` (`format_options.rb:206`) for the
+ * `FormatOptions#hanging` (`format_options.rb:91`): `:isolate` by default;
+ * the value is read as a Symbol, and one outside `Integer::HANGING_MODES` is
+ * refused with the "one of isolate, fold" expectation — in the gem's symbol
+ * inspect form (`:drop`).
+ */
+function hangingOption(value: unknown, format: string): Hanging {
+  if (value === undefined || value === null) return "isolate";
+  const name = symbolOption(value, "hanging", format) as string | null;
+  if (name === null) return "isolate";
+  if (!(HANGING_MODES as readonly string[]).includes(name)) {
+    throw invalidFormatterOption("hanging", Symbol(name), "one of isolate, fold", format);
+  }
+  return name as Hanging;
+}
+
+/**
+ * `FormatOptions#separator_option` (`format_options.rb:233`) for the
  * decimal, group and fraction-group markers. `undefined` (key absent) takes
  * the default; an explicit `null` is the gem's nil, whose meaning differs per
  * marker (`nullValue`): `decimal` and `fraction_group` render no marker at
  * all, `group` falls back to the default. A Boolean raises the gem's
- * `ConfigurationError` (`invalid_formatter_option`). The gem stringifies any
- * other type (`to_s`/`inspect`); this port's options are typed strings, so
- * every other non-string is refused, as `countOption` does.
+ * `ConfigurationError` (`invalid_formatter_option`); any other type the gem
+ * stringifies (`to_s`) is this port's own refusal.
  */
 function separatorOption(
   value: unknown,
-  key: string,
+  camelKey: string,
+  rubyKey: string,
   fallback: string,
   nullValue: string,
   format: string,
 ): string {
   if (value === undefined) return fallback;
   if (value === null) return nullValue;
-  if (typeof value !== "string") {
-    throw new RenderError(
-      `formatter.options.${key}: ${JSON.stringify(value)} is not a string — the gem raises ` +
-        "ConfigurationError (invalid_formatter_option) for a Boolean",
-      format,
-      "unknown",
-    );
-  }
+  if (typeof value === "boolean") throw invalidFormatterOption(rubyKey, value, null, format);
+  if (typeof value !== "string") throw untypedOption(camelKey, value, "a string", format);
   return value;
 }
 
@@ -326,13 +465,12 @@ function notationOption(value: unknown, format: string): Notation | null {
 }
 
 /**
- * `FormatOptions#times` (`format_options.rb:25`): `Standard` fills `"x"` into
- * an absent key, but an explicitly `nil` one reaches `FormatOptions`, which
- * defaults it to `"\u00d7"`.
+ * `FormatOptions#times` (`format_options.rb:28`): `symbol_option(:times) ||
+ * "×"` — an absent or nil `times` is the multiplication sign; the
+ * standard profile's defaults layer states `"x"` above it.
  */
 function timesOption(value: unknown, format: string): string {
-  if (value === undefined) return "x";
-  return symbolOption(value, "times", format) ?? "\u00d7";
+  return symbolOption(value, "times", format) ?? "×";
 }
 
 /**
@@ -346,6 +484,7 @@ function timesOption(value: unknown, format: string): string {
 function baseOption(value: unknown, format: string): NumberBase {
   if (value === undefined || value === null) return DEFAULT_BASE;
   if (isSupportedBase(value)) return value;
+  if (typeof value === "string") throw untypedOption("base", value, "one of 2, 8, 10, 16", format);
   throw new RenderError(
     `formatter.options.base: ${JSON.stringify(value)} is not one of ` +
       `${Object.keys(DEFAULT_BASE_PREFIXES).join(", ")} — the gem raises ` +
@@ -356,19 +495,15 @@ function baseOption(value: unknown, format: string): NumberBase {
 }
 
 /**
- * `FormatOptions#hex_capital` (`format_options.rb:88`): nil, `true`, `false`,
+ * `FormatOptions#hex_capital` (`format_options.rb:115`): nil, `true`, `false`,
  * or a String/Symbol; `"true"` is `true`, `"numbers_only"` is `:numbers_only`,
  * everything else (`false` included) is nil. Any other type raises
- * `ConfigurationError`, base 10 included.
+ * `ConfigurationError`.
  */
 function hexCapitalOption(value: unknown, format: string): HexCapital {
   if (value === undefined || value === null) return null;
   if (typeof value !== "boolean" && typeof value !== "string") {
-    throw new RenderError(
-      `formatter.options.hexCapital: ${JSON.stringify(value)} is not true, false, or a string`,
-      format,
-      "unknown",
-    );
+    throw invalidFormatterOption("hex_capital", value, null, format);
   }
   const text = String(value);
   if (text === "true") return true;
@@ -379,118 +514,268 @@ function hexCapitalOption(value: unknown, format: string): HexCapital {
  * `FormatOptions#base_prefix`/`#base_postfix` (`separator_option`): a string
  * or nil, never a Boolean. `undefined` (the key absent) stays `undefined`: the
  * gem tells "not given" (`symbols.key?`) from "given as nil", and only the
- * first leaves the default prefix and the semantic form in place.
+ * first leaves the default prefix and the semantic form in place. Any other
+ * type the gem stringifies is this port's own refusal.
  */
-function affixOption(value: unknown, key: string, format: string): string | null | undefined {
+function affixOption(
+  value: unknown,
+  camelKey: string,
+  rubyKey: string,
+  format: string,
+): string | null | undefined {
   if (value === undefined || value === null || typeof value === "string") return value;
-  throw new RenderError(
-    `formatter.options.${key}: ${JSON.stringify(value)} is not a string`,
-    format,
-    "unknown",
-  );
+  if (typeof value === "boolean") throw invalidFormatterOption(rubyKey, value, null, format);
+  throw untypedOption(camelKey, value, "a string", format);
 }
 
 /**
- * `FormatOptions#resolve_precision` (`format_options.rb:146`): the keyword
- * wins over `options[:precision]`, and either must be a non-negative integer.
- * `null` is the gem's nil — the resolver then infers it from the value.
+ * `FormatOptions#resolve_precision` (`format_options.rb:173`): the keyword
+ * wins over the symbol layers' `precision`, and either must be a non-negative
+ * integer. `null`/absent is the gem's nil — the resolver then infers it from
+ * the value.
  */
 function explicitPrecision(keyword: unknown, option: unknown, format: string): number | null {
   const value = keyword === undefined || keyword === null ? option : keyword;
   if (value === undefined || value === null) return null;
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
-    throw new RenderError(
-      `formatter.precision: ${JSON.stringify(value)} is not a non-negative integer`,
-      format,
-      "unknown",
-    );
-  }
+  if (typeof value === "string")
+    throw untypedOption("precision", value, "a non-negative integer", format);
+  if (typeof value !== "number") throw invalidFormatterOption("precision", value, null, format);
+  if (!Number.isInteger(value)) throw invalidFormatterOption("precision", value, null, format);
+  if (value < 0) throw invalidFormatterOption("precision", value, "a non-negative integer", format);
   return value;
 }
 
 /**
- * `Formatter::Standard.new(...)`'s default-symbol half, validated by name at
- * every level — the same "refuse, never silently ignore" contract
- * `assertKnownOptions` gives every other renderer option
- * (`core/render-options.ts`). `formatter` absent or `null` means no
- * formatter at all: a node renders its raw value, exactly as the whole
- * pinned corpus was generated (ARCHITECTURE.md §3).
+ * `NumberFormatter#supported_locale` (`number_formatter.rb:160`): a String the
+ * table carries, else `en` — never a refusal.
+ */
+function supportedLocale(locale: unknown): string {
+  return typeof locale === "string" && LOCALE_NUMBER_CONFIGS.has(locale) ? locale : "en";
+}
+
+/**
+ * `NumberFormatter#named_format` (`number_formatter.rb:194`): the formatter's
+ * own named format — a String or Symbol naming one of the authority's formats,
+ * which needs an authority; anything else is `invalid_formatter_option`.
+ */
+function namedFormat(format: unknown, authority: string | null, caller: string): string | null {
+  if (format === undefined || format === null) return null;
+  if (typeof format !== "string" || authority === null) {
+    throw invalidFormatterOption(
+      "format",
+      format,
+      "a String naming a format of the authority, with authority: set",
+      caller,
+    );
+  }
+  return format;
+}
+
+/**
+ * `NumberFormatter#validated_format` (`number_formatter.rb:177`): the per-call
+ * `format:` is nil or a Hash of formatter options; a String here is the legacy
+ * `:invalid_formatter_option` refusal (a named format needs an authority, which
+ * `resolvedFormat` has already checked).
+ */
+function validatedFormat(format: unknown, caller: string): SymbolHash {
+  return hashOption(format, "format", "a Hash of formatter options", caller) ?? {};
+}
+
+/**
+ * `NumberFormatter#resolved_format` (`number_formatter.rb:94`): a String
+ * `format:` with an authority names one of its formats (the inline options are
+ * then empty); without one it is `validated_format`'s refusal. Anything else is
+ * the inline options, and the named format is the formatter's own.
+ */
+function resolvedFormat(
+  format: unknown,
+  authority: string | null,
+  own: string | null,
+  caller: string,
+): { readonly inline: SymbolHash; readonly named: string | null } {
+  if (typeof format === "string" && authority !== null) return { inline: {}, named: format };
+  return { inline: validatedFormat(format, caller), named: own };
+}
+
+/** `Formatter::Standard#validated_options`: `options` is nil or a Hash (`:options` is the refused key). */
+function standardOptions(
+  options: FormatterSymbolOptions | null | undefined,
+  format: string,
+): SymbolHash {
+  return hashOption(options, "options", "a Hash", format) ?? {};
+}
+
+/** The profile's own layers and reserved keys (`...#initialize`). */
+function resolveOwnProfile(
+  formatter: FormatterOptions,
+  format: string,
+): { layers: SymbolLayers; authority: string | null; named: unknown } {
+  if (formatter.profile === "base") {
+    return {
+      layers: {
+        symbols: hashOption(formatter.localizerSymbols, "symbols", "a Hash", format),
+        localizeNumber: stringFormatOption(formatter.localizeNumber, format),
+        defaults: null,
+      },
+      authority: formatter.authority ?? null,
+      named: formatter.format,
+    };
+  }
+  const { authority, format: named, ...symbols } = standardOptions(formatter.options, format);
+  return {
+    layers: {
+      symbols,
+      localizeNumber: stringFormatOption(formatter.stringFormat, format),
+      defaults: standardDefaults(),
+    },
+    authority: (authority as string | null | undefined) ?? null,
+    named,
+  };
+}
+
+/**
+ * `Formatter::Standard.new(...)` + `NumberFormatter#localized_number(...)`,
+ * validated by name at every level — the same "refuse, never silently ignore"
+ * contract `assertKnownOptions` gives every other renderer option
+ * (`core/render-options.ts`). `formatter` absent or `null` means no formatter
+ * at all: a node renders its raw value, exactly as the whole pinned corpus was
+ * generated (ARCHITECTURE.md §3).
+ *
+ * @throws {ConfigurationError} the gem's formatter-option refusals (`./errors.ts`).
+ * @throws {RenderError} the port's own refusals (see the module header).
  */
 export function resolveNumberFormat(
   formatter: FormatterOptions | null | undefined,
   format: string,
+  call: NumberFormatCall | null | undefined = null,
 ): NumberFormat | null {
   if (formatter === null || formatter === undefined) return null;
-  assertKnownOptions(formatter, ACCEPTED_FORMATTER_KEYS, format);
-  const stringFormat = stringFormatOption(formatter.stringFormat, format);
-
-  assertKnownOptions(formatter.options, ACCEPTED_SYMBOL_KEYS, format);
-  const options = formatter.options;
-  // `FormatOptions#validate_padding_options!` (`format_options.rb:236`) is
-  // keyed on the KEY being present, not on its value.
-  if (
-    options !== null &&
-    options !== undefined &&
-    Object.hasOwn(options, "paddingDigits") &&
-    Object.hasOwn(options, "paddingGroupDigits")
-  ) {
+  const profile =
+    formatter.profile === undefined || formatter.profile === null ? "standard" : formatter.profile;
+  if (profile !== "standard" && profile !== "base") {
     throw new RenderError(
-      "formatter.options: paddingDigits and paddingGroupDigits conflict — the gem raises " +
-        "ConfigurationError (conflicting_formatter_options) when both keys are present",
+      `formatter.profile: ${JSON.stringify(formatter.profile)} is not one of "standard", "base"`,
       format,
       "unknown",
     );
   }
+  assertKnownOptions(
+    formatter,
+    profile === "standard" ? ACCEPTED_FORMATTER_KEYS : ACCEPTED_BASE_FORMATTER_KEYS,
+    format,
+  );
+
+  // The formatter's own layers (`Formatter::Standard#initialize` forwards
+  // `options` minus the two reserved keys as `symbols:`, its DEFAULT_OPTIONS
+  // as `defaults:`; the base profile has no defaults).
+  const own = resolveOwnProfile(formatter, format);
+  const { layers, authority: ownAuthority, named: ownFormat } = own;
+  const ownNamedFormat = namedFormat(ownFormat, ownAuthority, format);
+
+  // `localized_number`'s per-call keywords, each defaulting to the formatter's own.
+  const locale = supportedLocale(call?.locale === undefined ? formatter.locale : call.locale);
+  const authority = call?.authority === undefined ? ownAuthority : (call.authority ?? null);
+  const { inline, named } = resolvedFormat(call?.format, authority, ownNamedFormat, format);
+
+  // `symbols_for`: locale ⊕ defaults ⊕ authority (inherits, languages, named
+  // format) ⊕ symbols ⊕ template, then the inline options over everything.
+  const merged = mergeSymbols(
+    resolveSymbols(locale, layers, authorityOptionsFor(authority, locale, named, format)),
+    inline,
+  );
+
+  // `FormatOptions#validate_padding_options!` (`format_options.rb:263`) is
+  // keyed on the KEY being present in the merged set, not on its value.
+  if (Object.hasOwn(merged, "paddingDigits") && Object.hasOwn(merged, "paddingGroupDigits")) {
+    throw conflictingFormatterOptions(format);
+  }
 
   const resolved: NumberFormat = {
-    decimal: separatorOption(options?.decimal, "decimal", DEFAULT_DECIMAL_MARKER, "", format),
+    decimal: separatorOption(
+      merged.decimal,
+      "decimal",
+      "decimal",
+      DEFAULT_DECIMAL_MARKER,
+      "",
+      format,
+    ),
     group: separatorOption(
-      options?.group,
+      merged.group,
+      "group",
       "group",
       DEFAULT_GROUP_MARKER,
       DEFAULT_GROUP_MARKER,
       format,
     ),
-    groupDigits: countOption(options?.groupDigits, "groupDigits", DEFAULT_GROUP_DIGITS, format),
+    groupDigits: countOption(
+      merged.groupDigits,
+      "groupDigits",
+      "group_digits",
+      DEFAULT_GROUP_DIGITS,
+      format,
+    ),
+    hanging: hangingOption(merged.hanging, format),
+    secondaryGroupDigits: countOption(
+      merged.secondaryGroupDigits,
+      "secondaryGroupDigits",
+      "secondary_group_digits",
+      0,
+      format,
+    ),
+    minimumGroupingDigits: countOption(
+      merged.minimumGroupingDigits,
+      "minimumGroupingDigits",
+      "minimum_grouping_digits",
+      1,
+      format,
+    ),
+    // `fraction_group`/`fraction_group_digits` have no `FormatOptions`
+    // fallback: nil is no fraction grouping at all (the standard profile's
+    // defaults layer states "'" and 3).
     fractionGroup: separatorOption(
-      options?.fractionGroup,
+      merged.fractionGroup,
       "fractionGroup",
-      DEFAULT_FRACTION_GROUP_MARKER,
+      "fraction_group",
+      "",
       "",
       format,
     ),
     fractionGroupDigits: countOption(
-      options?.fractionGroupDigits,
+      merged.fractionGroupDigits,
       "fractionGroupDigits",
-      DEFAULT_FRACTION_GROUP_DIGITS,
+      "fraction_group_digits",
+      0,
       format,
     ),
-    precision: explicitPrecision(formatter.precision, options?.precision, format),
-    significant: countOption(options?.significant, "significant", 0, format),
-    digitCount: countOption(options?.digitCount, "digitCount", 0, format),
-    padding: paddingOption(options?.padding, format),
-    paddingDigits: countOption(options?.paddingDigits, "paddingDigits", 0, format),
-    paddingGroupDigits: countOption(options?.paddingGroupDigits, "paddingGroupDigits", 0, format),
-    numberSign: numberSignOption(options?.numberSign, format),
-    notation: notationOption(options?.notation, format),
-    exponentSeparator: symbolOption(options?.e, "e", format) ?? "e",
-    times: timesOption(options?.times, format),
-    exponentSign: symbolOption(options?.exponentSign, "exponentSign", format),
+    precision: explicitPrecision(
+      call?.precision === undefined ? formatter.precision : call.precision,
+      merged.precision,
+      format,
+    ),
+    significant: countOption(merged.significant, "significant", "significant", 0, format),
+    digitCount: countOption(merged.digitCount, "digitCount", "digit_count", 0, format),
+    padding: paddingOption(merged.padding, format),
+    paddingDigits: countOption(merged.paddingDigits, "paddingDigits", "padding_digits", 0, format),
+    paddingGroupDigits: countOption(
+      merged.paddingGroupDigits,
+      "paddingGroupDigits",
+      "padding_group_digits",
+      0,
+      format,
+    ),
+    numberSign: symbolOption(merged.numberSign, "number_sign", format),
+    notation: notationOption(merged.notation, format),
+    exponentSeparator: symbolOption(merged.e, "e", format) ?? "e",
+    times: timesOption(merged.times, format),
+    exponentSign: symbolOption(merged.exponentSign, "exponent_sign", format),
     baseNotation: resolveBaseNotation(
-      baseOption(options?.base, format),
-      affixOption(options?.basePrefix, "basePrefix", format),
-      affixOption(options?.basePostfix, "basePostfix", format),
-      hexCapitalOption(options?.hexCapital, format),
+      baseOption(merged.base, format),
+      affixOption(merged.basePrefix, "basePrefix", "base_prefix", format),
+      affixOption(merged.basePostfix, "basePostfix", "base_postfix", format),
+      hexCapitalOption(merged.hexCapital, format),
     ),
   };
-  // `SymbolResolver#resolve` merges the template's overrides LAST — over the
-  // locale's entry and over `options` with Standard's defaults filled in — so
-  // a matching template wins over an explicit `decimal`/`group`/... (corpus
-  // case `number-formatter-string-format-with-options`). The explicit values
-  // are still validated above: a typed option this port refuses is refused
-  // whether or not a template would have overridden it.
-  const overrides = stringFormat === null ? null : parseStringFormat(stringFormat);
-  return overrides === null ? resolved : { ...resolved, ...overrides };
+  return resolved;
 }
 
 /**

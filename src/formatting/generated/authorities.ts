@@ -124,7 +124,14 @@ export const NUMBER_AUTHORITIES: ReadonlyMap<string, NumberAuthority> = new Map(
         groupDigits: 3,
         hanging: "isolate",
       },
-      formats: new Map([]),
+      formats: new Map([
+        [
+          "en",
+          {
+            decimal: ".",
+          },
+        ],
+      ]),
     },
   ],
   [

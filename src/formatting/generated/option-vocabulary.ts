@@ -21,31 +21,34 @@
  */
 
 /**
- * Export key -> port option name (24 keys).
+ * Export key -> port option name (24 keys). A `Map`, like every
+ * other keyed table here: Biome unquotes a PascalCase key and
+ * `useNamingConvention` then rejects it, so a keyed object literal cannot be
+ * both formatted and linted.
  */
-export const OPTION_VOCABULARY: Readonly<Record<string, string>> = {
-  base: "base",
-  base_postfix: "basePostfix",
-  base_prefix: "basePrefix",
-  decimal: "decimal",
-  digit_count: "digitCount",
-  e: "e",
-  exponent_sign: "exponentSign",
-  extends: "extends",
-  fraction_group: "fractionGroup",
-  fraction_group_digits: "fractionGroupDigits",
-  group: "group",
-  group_digits: "groupDigits",
-  hanging: "hanging",
-  hex_capital: "hexCapital",
-  minimum_grouping_digits: "minimumGroupingDigits",
-  notation: "notation",
-  number_sign: "numberSign",
-  padding: "padding",
-  padding_digits: "paddingDigits",
-  padding_group_digits: "paddingGroupDigits",
-  precision: "precision",
-  secondary_group_digits: "secondaryGroupDigits",
-  significant: "significant",
-  times: "times",
-};
+export const OPTION_VOCABULARY: ReadonlyMap<string, string> = new Map([
+  ["base", "base"],
+  ["base_postfix", "basePostfix"],
+  ["base_prefix", "basePrefix"],
+  ["decimal", "decimal"],
+  ["digit_count", "digitCount"],
+  ["e", "e"],
+  ["exponent_sign", "exponentSign"],
+  ["extends", "extends"],
+  ["fraction_group", "fractionGroup"],
+  ["fraction_group_digits", "fractionGroupDigits"],
+  ["group", "group"],
+  ["group_digits", "groupDigits"],
+  ["hanging", "hanging"],
+  ["hex_capital", "hexCapital"],
+  ["minimum_grouping_digits", "minimumGroupingDigits"],
+  ["notation", "notation"],
+  ["number_sign", "numberSign"],
+  ["padding", "padding"],
+  ["padding_digits", "paddingDigits"],
+  ["padding_group_digits", "paddingGroupDigits"],
+  ["precision", "precision"],
+  ["secondary_group_digits", "secondaryGroupDigits"],
+  ["significant", "significant"],
+  ["times", "times"],
+]);

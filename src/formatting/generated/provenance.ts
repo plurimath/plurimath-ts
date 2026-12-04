@@ -72,7 +72,7 @@ export const FORMATTING_GENERATED_PROVENANCE: FormattingGeneratedProvenance = {
     ],
     [
       "scripts/generate-formatting-data.rb",
-      "66864cd66b71f2218f9902d1b6f82e898c598327a52a95422582250ee5adfef5",
+      "ded6f00f9931afd61b9aa366a8fa10c0b5a33953fd5b91aa4280ec5286c9d5b7",
     ],
     [
       "scripts/oracle-model-fields.rb",

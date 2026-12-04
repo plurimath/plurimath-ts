@@ -991,11 +991,14 @@ module FormattingDataGenerator
       TEXT
       [
         CoreDataGenerator.ts_doc(
-          "Export key -> port option name (#{mapped.length} keys).",
+          "Export key -> port option name (#{mapped.length} keys). A `Map`, like every\n" \
+          "other keyed table here: Biome unquotes a PascalCase key and\n" \
+          "`useNamingConvention` then rejects it, so a keyed object literal cannot be\n" \
+          "both formatted and linted.",
         ),
-        "export const OPTION_VOCABULARY: Readonly<Record<string, string>> = {",
-        *mapped.map { |key, camel| "  #{key}: #{camel}," },
-        "};",
+        "export const OPTION_VOCABULARY: ReadonlyMap<string, string> = new Map([",
+        *mapped.map { |key, camel| "  [#{CoreDataGenerator.ts_string(key)}, #{camel}]," },
+        "]);",
       ].join("\n"),
     ]
     CoreDataGenerator.write_ts(File.join(out_root, "option-vocabulary.ts"), sections)

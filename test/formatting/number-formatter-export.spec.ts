@@ -140,7 +140,7 @@ function resolveCase(kase: ExportedCase): string {
 function translateKeys(hash: Readonly<Record<string, string | number>>): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(hash).map(([key, value]) => {
-      const name = OPTION_VOCABULARY[key];
+      const name = OPTION_VOCABULARY.get(key);
       if (name === undefined) throw new Error(`the export key ${JSON.stringify(key)} has no port name`);
       return [name, value];
     }),

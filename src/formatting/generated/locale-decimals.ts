@@ -14,6 +14,11 @@
  * entry's own locale while refusing to under each of the other markers
  * the table holds.
  *
+ * This is the PARSE-time table: the marker the grammars read. The
+ * formatter's own locale layer — rhoella's CLDR number config, which
+ * disagrees with the hand table for `ar`, `fa` and `it-CH` — is
+ * `./locale-number-config.ts`, from the Ruby engine's export.
+ *
  * The `group` column is emitted alongside it, in `./locale-groups.ts` —
  * a render-time concern rather than a parse-time one, so it is a
  * sibling file rather than a column here (ARCHITECTURE.md §9).

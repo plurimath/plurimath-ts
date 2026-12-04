@@ -15,17 +15,21 @@
  * reuse. It is verified instead by a live RENDER call, and deliberately
  * NOT through `Formatter::Standard` — measured on the oracle,
  * `Formatter::Standard.new(locale: "de").localized_number("1234567")`
- * answers `"1,234,567"`, not the German `"1.234.567"`, because
- * `Standard#set_default_options` fills `:decimal`/`:group` from its own
- * `DEFAULT_OPTIONS` before the locale's entry is ever merged in, so a
- * `Standard` always renders the "en" symbols unless the caller passes
- * `decimal`/`group` explicitly. The base `Plurimath::NumberFormatter`
- * class has no such defaulting: given an empty `localizer_symbols:`
- * hash, it resolves symbols straight off this same `SupportedLocales`
- * entry, so that is the live call this generator verifies against —
- * rendering a seven-digit probe integer under the locale's own group
- * marker, and confirming none of the table's OTHER markers would have
- * produced the same rendering.
+ * answers `"1,234,567"`, not the German `"1.234.567"`, because the
+ * profile's defaults layer states `:decimal`/`:group` before the locale's
+ * entry is ever merged in, so a `Standard` always renders the "en" symbols
+ * unless the caller passes `decimal`/`group` explicitly. The base
+ * `Plurimath::NumberFormatter` class has no such defaulting: given an
+ * empty `symbols:` hash, it resolves symbols off the locale's
+ * config — rhoella's where the bundle has it, this hand table otherwise —
+ * so that is the live call this generator verifies against: rendering a
+ * seven-digit probe integer under the locale's own group marker, and
+ * confirming none of the table's OTHER markers would have produced the
+ * same rendering.
+ *
+ * The hand table is the formatter's no-rhoella fallback (Opal); the
+ * formatter's runtime locale layer in this port is the Ruby engine's
+ * export, `./locale-number-config.ts`.
  */
 
 /**

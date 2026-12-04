@@ -131,7 +131,7 @@ describe("option validation", () => {
       expect(gemError).toMatch(/UnsupportedBase|ConfigurationError/);
       expect(() => toAsciimath(formula("255"), { formatter } as never)).toThrow(RenderError);
       expect(() => resolveNumberFormat(formatter as FormatterOptions, "latex")).toThrow(
-        /formatter\.options\.(base|hexCapital|basePrefix|basePostfix)/,
+        /formatter\.options\.base|formatter option :(hex_capital|base_prefix|base_postfix)/,
       );
     },
   );

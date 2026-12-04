@@ -40,13 +40,13 @@ import { toMathml } from "../../src/formats/mathml/index";
 import { toUnicodemath } from "../../src/formats/unicodemath/index";
 import {
   applyNumberFormat,
-  type FormatterOptions,
   resolveNumberFormat,
+  type StandardFormatterOptions,
 } from "../../src/formatting/index";
 import { aliasIndex, buildNode, readCensus, type SerializedNode } from "../core/model-builder";
 
 /** `[value, formatter, expected]`. */
-const MEASURED: ReadonlyArray<readonly [string, FormatterOptions, string]> = [
+const MEASURED: ReadonlyArray<readonly [string, StandardFormatterOptions, string]> = [
   ["1234.5", { options: { notation: "e" } }, "1.234'5e3"],
   ["1234.5", { precision: 0, options: { notation: "e" } }, "1e3"],
   ["1234.5", { precision: 2, options: { notation: "e" } }, "1.23e3"],
@@ -295,7 +295,7 @@ function formulaOf(value: string): ConstructedMathNode {
 
 /** `[value, options, mathml, text]` — `Formula#to_mathml` / `to_html` on the oracle. */
 const LAYOUT: ReadonlyArray<
-  readonly [string, NonNullable<FormatterOptions["options"]>, string, string]
+  readonly [string, NonNullable<StandardFormatterOptions["options"]>, string, string]
 > = [
   [
     "1234.5",
@@ -331,7 +331,7 @@ const LAYOUT: ReadonlyArray<
 
 describe("how each target lays a notation out", () => {
   it.each(LAYOUT)("%s with %j", (value, options, mathml, text) => {
-    const formatter: FormatterOptions = { options };
+    const formatter: StandardFormatterOptions = { options };
     expect(toMathml(formulaOf(value), { formatter })).toBe(mathml);
     for (const render of [toAsciimath, toLatex, toHtml, toUnicodemath]) {
       expect(render(formulaOf(value), { formatter })).toBe(text);
@@ -341,15 +341,20 @@ describe("how each target lays a notation out", () => {
 
 describe("option validation", () => {
   const refuses = (options: Record<string, unknown>, pattern: RegExp) => {
-    const formatter = { options } as FormatterOptions;
+    const formatter = { options } as StandardFormatterOptions;
     expect(() => resolveNumberFormat(formatter, "asciimath")).toThrow(RenderError);
     expect(() => resolveNumberFormat(formatter, "asciimath")).toThrow(pattern);
   };
 
   it("refuses a non-string notation, e, times and exponentSign (the gem's invalid_formatter_option)", () => {
-    for (const key of ["notation", "e", "times", "exponentSign"]) {
-      refuses({ [key]: 5 }, new RegExp(key));
-      refuses({ [key]: true }, new RegExp(key));
+    for (const [key, ruby] of [
+      ["notation", "notation"],
+      ["e", "e"],
+      ["times", "times"],
+      ["exponentSign", "exponent_sign"],
+    ] as const) {
+      refuses({ [key]: 5 }, new RegExp(ruby));
+      refuses({ [key]: true }, new RegExp(ruby));
     }
   });
 

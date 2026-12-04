@@ -28,7 +28,7 @@
  * and `omml` the inside of `<m:oMath>`, whitespace between tags removed.
  */
 
-import type { FormatterOptions } from "../../src/formatting/index";
+import type { StandardFormatterOptions } from "../../src/formatting/index";
 
 export interface PerTarget {
   readonly asciimath: string;
@@ -40,7 +40,7 @@ export interface PerTarget {
 }
 
 // biome-ignore format: one measured row per line, the layout the oracle output was generated in
-export const MEASURED: ReadonlyArray<readonly [string, FormatterOptions, string | PerTarget]> = [
+export const MEASURED: ReadonlyArray<readonly [string, StandardFormatterOptions, string | PerTarget]> = [
   ["1234567.1234567", { stringFormat: "#,##0.00" }, "1,234,567.123'456'7"],
   ["1234567.1234567", { stringFormat: "#,##0.###" }, "1,234,567.1234567"],
   ["1234567.1234567", { stringFormat: "##0.#" }, "1234567.1234567"],

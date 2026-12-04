@@ -350,27 +350,32 @@ describe("option validation", () => {
   };
 
   it("refuses a negative or non-integer precision, keyword or option", () => {
-    refuses({ precision: -1 }, /formatter\.precision/);
-    refuses({ precision: 1.5 }, /formatter\.precision/);
-    refuses({ options: { precision: -2 } }, /formatter\.precision/);
+    refuses({ precision: -1 }, /formatter option :precision/);
+    refuses({ precision: 1.5 }, /formatter option :precision/);
+    refuses({ options: { precision: -2 } }, /formatter option :precision/);
   });
 
   it("refuses a negative or non-integer count", () => {
-    for (const key of ["significant", "digitCount", "paddingDigits", "paddingGroupDigits"]) {
-      refuses({ options: { [key]: -1 } }, new RegExp(key));
-      refuses({ options: { [key]: 1.5 } }, new RegExp(key));
+    for (const [key, ruby] of [
+      ["significant", "significant"],
+      ["digitCount", "digit_count"],
+      ["paddingDigits", "padding_digits"],
+      ["paddingGroupDigits", "padding_group_digits"],
+    ] as const) {
+      refuses({ options: { [key]: -1 } }, new RegExp(ruby));
+      refuses({ options: { [key]: 1.5 } }, new RegExp(ruby));
       refuses({ options: { [key]: "3" } } as never, new RegExp(key));
     }
   });
 
   it("refuses paddingDigits and paddingGroupDigits together, by key presence", () => {
     // The gem raises ConfigurationError (conflicting_formatter_options) when both keys exist.
-    refuses({ options: { paddingDigits: 3, paddingGroupDigits: 2 } }, /conflict/);
-    refuses({ options: { paddingDigits: 0, paddingGroupDigits: 0 } }, /conflict/);
+    refuses({ options: { paddingDigits: 3, paddingGroupDigits: 2 } }, /cannot be used together/);
+    refuses({ options: { paddingDigits: 0, paddingGroupDigits: 0 } }, /cannot be used together/);
   });
 
   it("refuses a non-string padding and number sign", () => {
     refuses({ options: { padding: 0 } } as never, /padding/);
-    refuses({ options: { numberSign: true } } as never, /numberSign/);
+    refuses({ options: { numberSign: true } } as never, /number_sign/);
   });
 });

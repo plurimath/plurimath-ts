@@ -154,5 +154,5 @@ dependencies:
 payload:
   path: current-profiles.json
   schema: plurimath-unicodemath-current-profiles/1
-  sha256: a942212e8a227432677846cf0daf1bbd6fea797662402048fb82a6bd4ef7607f
-  bytes: 2141123
+  sha256: 7a6fef4c21d3c610a2f1ff9e087380512ce5e8f0a86482578064b566bd63ea43
+  bytes: 2141443

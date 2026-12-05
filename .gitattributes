@@ -6,3 +6,5 @@ test/fixtures/evaluation-wasm/** -text
 assets/facade/** -text
 src/facade/facade-wasm/** -text
 test/fixtures/facade/** -text
+# The vendored facade successor profile: the pin records its exact sha256.
+test/fixtures/testsuite-pins/facade/** -text

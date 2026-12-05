@@ -29,7 +29,14 @@ export const RENDER = (node: never): string =>
  */
 export const KNOWN_DIVERGENCES: Readonly<
   Record<string, { readonly reason: string; readonly portOutput: string }>
-> = {};
+> = {
+  "mathml-over-under-015": {
+    reason:
+      "OMML colour run properties (plurimath 0.12, writer-fidelity-v1/v2) are not ported: the gem writes w:color on the coloured run, the port writes the row without it. Everything else is the gem's 0.12.7 output - the n-ary hide flags spell off, as writer-omml-conformance-v1 records for every other row; this row's gem bytes come from writer-fidelity-v2, which superseded it before the flags change.",
+    portOutput:
+      '<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mo="http://schemas.microsoft.com/office/mac/office/2008/main" xmlns:mv="urn:schemas-microsoft-com:mac:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">\n  <m:oMath>\n    <m:nary>\n      <m:naryPr>\n        <m:chr m:val="∑"/>\n        <m:limLoc m:val="undOvr"/>\n        <m:subHide m:val="off"/>\n        <m:supHide m:val="off"/>\n      </m:naryPr>\n      <m:sub>\n        <m:r>\n          <m:t>i</m:t>\n        </m:r>\n        <m:r>\n          <m:t>=</m:t>\n        </m:r>\n        <m:r>\n          <m:t>&#x2260;</m:t>\n        </m:r>\n      </m:sub>\n      <m:sup>\n        <m:r>\n          <m:t>33</m:t>\n        </m:r>\n      </m:sup>\n      <m:e>\n        <m:r>\n          <m:t>&#8203;</m:t>\n        </m:r>\n      </m:e>\n    </m:nary>\n  </m:oMath>\n</m:oMathPara>\n',
+  },
+};
 
 /**
  * Corpus cases the gem renders and this port refuses — the OMML slice's gap,

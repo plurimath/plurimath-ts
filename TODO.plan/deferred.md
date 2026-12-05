@@ -786,6 +786,31 @@ OMML payloads, as a digest per file, and of the block scalar headers in
 payloads, as Psych reads them") requires the same result. The OMML payloads are
 still pending their reader in `PENDING_READER_FORMATS`.
 
+### OMML renderer: colour run properties are not ported, so one corpus row is a pinned divergence
+
+The port selects the testsuite's `writer-omml-conformance-v1` profile
+(`test/core/facade-successors.ts`, pinned in
+`test/fixtures/testsuite-pins/facade-successors.json`) and reproduces every one
+of its 61 corpus rows byte for byte. One row the profile does not hold is
+`mathml-over-under-015`: the gem's lineage superseded it for OMML colour run
+properties first (`writer-fidelity-v1`, then `v2`), so the flags change landed
+in `v2` and `v2`'s bytes carry `w:color`. This port has not ported OMML colour
+(`Color#to_omml`'s Word run properties, plurimath 0.12), so it writes the row
+with the conformance change alone.
+
+That is a divergence from the gem, and it is recorded as one, in the two places
+the port records divergences: `KNOWN_DIVERGENCES` in
+`test/formats/omml/parity-target.ts` pins the port's exact bytes for the
+fixture half, and the `divergences` pin `render-parity.spec.ts` derives from it
+does the same for the corpus layer (`corpus-target-parity.ts`), with the
+gem's bytes (the fixture's, from `writer-fidelity-v2`) beside them. Either half
+moving fails the row's own test.
+
+**Trigger:** porting OMML colour run properties. Then select
+`writer-fidelity-v2` in the pin (its colour rows and its enclosure refusals
+become the port's to match), drop the entry, and the row's test goes back to
+byte equality with the gem.
+
 ## Upstream issues
 
 Defects in the Ruby gem, found while building the port. All reproduce on a

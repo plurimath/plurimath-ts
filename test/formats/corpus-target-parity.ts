@@ -67,12 +67,26 @@ export interface CorpusTargetPins {
    * that starts rendering, or refuses for another reason, fails here.
    */
   readonly renderGaps?: ReadonlyMap<string, RegExp>;
+  /**
+   * Cases where the port deliberately differs from the gem's bytes, keyed by
+   * corpus id and logged in TODO.plan/deferred.md: `port` is the port's exact
+   * bytes today, `gem` the bytes the fixture records for the gem. Pinned both
+   * ways, as `KNOWN_DIVERGENCES` is: a port whose bytes move, or one that
+   * starts matching the gem, fails here and the entry is revisited.
+   */
+  readonly divergences?: ReadonlyMap<string, CorpusDivergence>;
   /** The generated parity fixture's rows, for the cross-check. */
   readonly fixtureRows: readonly {
     readonly id: string;
     readonly expected?: string;
     readonly raisedIn?: string;
   }[];
+}
+
+export interface CorpusDivergence {
+  readonly port: string;
+  readonly gem: string;
+  readonly reason: string;
 }
 
 export function describeCorpusTargets(pins: CorpusTargetPins): void {
@@ -92,8 +106,12 @@ export function describeCorpusTargets(pins: CorpusTargetPins): void {
     return message;
   };
   const gaps = pins.renderGaps ?? new Map<string, RegExp>();
-  const renderedHere = rendered.filter((entry) => !gaps.has(entry.id));
+  const divergences = pins.divergences ?? new Map<string, CorpusDivergence>();
+  const renderedHere = rendered.filter(
+    (entry) => !gaps.has(entry.id) && !divergences.has(entry.id),
+  );
   const gapCases = rendered.filter((entry) => gaps.has(entry.id));
+  const divergentCases = rendered.filter((entry) => divergences.has(entry.id));
   const fixtureById = new Map(pins.fixtureRows.map((row) => [row.id, row] as const));
 
   const expectedBytes = (entry: (typeof cases)[number]): string => {
@@ -131,6 +149,12 @@ export function describeCorpusTargets(pins: CorpusTargetPins): void {
       expect(gapCases.map((entry) => entry.id).sort()).toStrictEqual([...gaps.keys()].sort());
     });
 
+    it("pins only divergences of cases the gem renders", () => {
+      expect(divergentCases.map((entry) => entry.id).sort()).toStrictEqual(
+        [...divergences.keys()].sort(),
+      );
+    });
+
     it("has a parser for every case's input format", () => {
       for (const entry of cases) {
         expect(Object.hasOwn(PARSERS, entry.inputFormat), entry.id).toBe(true);
@@ -142,7 +166,11 @@ export function describeCorpusTargets(pins: CorpusTargetPins): void {
       // same oracle. A rendering must carry the same bytes in both; a refusal
       // must be a render-phase refusal in the fixture.
       for (const entry of rendered) {
-        expect(fixtureById.get(entry.id)?.expected, entry.id).toBe(expectedBytes(entry));
+        // A divergence's gem bytes are the fixture's: the fixture holds what
+        // the gem writes, and the pin holds what the port writes instead.
+        expect(fixtureById.get(entry.id)?.expected, entry.id).toBe(
+          divergences.get(entry.id)?.gem ?? expectedBytes(entry),
+        );
       }
       for (const entry of refused) {
         const row = fixtureById.get(entry.id);
@@ -176,6 +204,20 @@ export function describeCorpusTargets(pins: CorpusTargetPins): void {
         expect(() => renderFormula(node as never)).toThrow(gaps.get(entry.id) as RegExp);
       },
     );
+
+    it.each(divergentCases.map((entry) => [entry.id, entry] as const))(
+      "%s: a known divergence, the port's exact bytes and not the gem's",
+      (_id, entry) => {
+        const { port, gem, reason } = divergences.get(entry.id) as CorpusDivergence;
+        expect(
+          renderFormula(buildNode(entry.model, aliases) as never),
+          `${entry.id}: ${reason}`,
+        ).toBe(port);
+        expect(port, `${entry.id} now matches the gem — drop the divergence (${reason})`).not.toBe(
+          gem,
+        );
+      },
+    );
   });
 
   describe(`${format} corpus target, round-trip layer (input -> parse -> render)`, () => {
@@ -202,6 +244,19 @@ export function describeCorpusTargets(pins: CorpusTargetPins): void {
       (_id, entry) => {
         const tree = parse(entry);
         expect(() => renderFormula(tree as never)).toThrow(gaps.get(entry.id) as RegExp);
+      },
+    );
+
+    it.each(divergentCases.map((entry) => [entry.id, entry] as const))(
+      "%s: parses, then renders the known divergence",
+      (_id, entry) => {
+        const { port, gem, reason } = divergences.get(entry.id) as CorpusDivergence;
+        const actual = renderFormula(parse(entry) as never);
+        expect(actual, `${entry.id}: ${reason}`).toBe(port);
+        expect(
+          actual,
+          `${entry.id} now matches the gem — drop the divergence (${reason})`,
+        ).not.toBe(gem);
       },
     );
   });

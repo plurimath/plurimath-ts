@@ -12,36 +12,11 @@
     "differing": 6,
     "unsupported": 23,
     "kinds": {
-      "facade": [
-        95,
-        86,
-        6,
-        3
-      ],
-      "typed-model": [
-        20,
-        10,
-        0,
-        10
-      ],
-      "calls": [
-        68,
-        68,
-        0,
-        0
-      ],
-      "rejection": [
-        13,
-        13,
-        0,
-        0
-      ],
-      "raw-tree": [
-        20,
-        10,
-        0,
-        10
-      ]
+      "facade": [95, 86, 6, 3],
+      "typed-model": [20, 10, 0, 10],
+      "calls": [68, 68, 0, 0],
+      "rejection": [13, 13, 0, 0],
+      "raw-tree": [20, 10, 0, 10]
     },
     "unsupportedRows": {
       "superseded by its latest -rN sibling, which is replayed instead": {
@@ -95,30 +70,10 @@
     "differing": 9,
     "unsupported": 108,
     "kinds": {
-      "facade": [
-        125,
-        116,
-        9,
-        0
-      ],
-      "typed-model": [
-        247,
-        139,
-        0,
-        108
-      ],
-      "raw-tree": [
-        139,
-        139,
-        0,
-        0
-      ],
-      "rejection": [
-        14,
-        14,
-        0,
-        0
-      ]
+      "facade": [125, 116, 9, 0],
+      "typed-model": [247, 139, 0, 108],
+      "raw-tree": [139, 139, 0, 0],
+      "rejection": [14, 14, 0, 0]
     },
     "unsupportedRows": {
       "superseded by its latest -rN sibling, which is replayed instead": {
@@ -260,30 +215,10 @@
     "differing": 0,
     "unsupported": 0,
     "kinds": {
-      "facade": [
-        20,
-        20,
-        0,
-        0
-      ],
-      "typed-model": [
-        747,
-        747,
-        0,
-        0
-      ],
-      "raw-tree": [
-        747,
-        747,
-        0,
-        0
-      ],
-      "rejection": [
-        52,
-        52,
-        0,
-        0
-      ]
+      "facade": [20, 20, 0, 0],
+      "typed-model": [747, 747, 0, 0],
+      "raw-tree": [747, 747, 0, 0],
+      "rejection": [52, 52, 0, 0]
     },
     "unsupportedRows": {},
     "differingRows": {}
@@ -301,31 +236,14 @@
     "differing": 28,
     "unsupported": 5,
     "kinds": {
-      "facade": [
-        287,
-        259,
-        28,
-        0
-      ],
-      "model-roundtrip": [
-        302,
-        297,
-        0,
-        5
-      ],
-      "rejection": [
-        14,
-        14,
-        0,
-        0
-      ]
+      "facade": [287, 259, 28, 0],
+      "model-roundtrip": [302, 297, 0, 5],
+      "rejection": [14, 14, 0, 0]
     },
     "unsupportedRows": {
       "superseded by its latest -rN sibling, which is replayed instead": {
         "count": 1,
-        "ids": [
-          "mathml-partial-019.model-roundtrip"
-        ]
+        "ids": ["mathml-partial-019.model-roundtrip"]
       },
       "model-roundtrip: the input is not well-formed XML; the Ruby gem's parser recovers it, the TypeScript port refuses it as XML 1.0 requires (the port's own replay lists it as a known refusal)": {
         "count": 4,
@@ -381,24 +299,9 @@
     "differing": 19,
     "unsupported": 4,
     "kinds": {
-      "facade": [
-        190,
-        171,
-        19,
-        0
-      ],
-      "model-roundtrip": [
-        199,
-        195,
-        0,
-        4
-      ],
-      "rejection": [
-        9,
-        9,
-        0,
-        0
-      ]
+      "facade": [190, 171, 19, 0],
+      "model-roundtrip": [199, 195, 0, 4],
+      "rejection": [9, 9, 0, 0]
     },
     "unsupportedRows": {
       "model-roundtrip: the input is not well-formed XML; the Ruby gem's parser recovers it, the TypeScript port refuses it as XML 1.0 requires (the port's own replay lists it as a known refusal)": {
@@ -442,12 +345,7 @@
     "differing": 0,
     "unsupported": 0,
     "kinds": {
-      "rejection": [
-        38,
-        38,
-        0,
-        0
-      ]
+      "rejection": [38, 38, 0, 0]
     },
     "unsupportedRows": {},
     "differingRows": {}
@@ -461,12 +359,7 @@
     "differing": 0,
     "unsupported": 90,
     "kinds": {
-      "roundtrip": [
-        136,
-        46,
-        0,
-        90
-      ]
+      "roundtrip": [136, 46, 0, 90]
     },
     "unsupportedRows": {
       "superseded by its latest -rN sibling, which is replayed instead": {

@@ -89,10 +89,11 @@ export function renderTernaryFunction(
  * inserted child per element (an empty list leaves the slot bare).
  */
 function renderMultiscript(node: NodeOf<"ternaryFunction">, context: RenderContext): XmlElement {
+  // ECMA-376 CT_SPre is a sequence: sPrePr?, sub, sup, e.
   return new XmlElement("m:sPre").append(
-    ommlSlot(node.parameterOne, "e", context, node.kind, "multiscript.parameterOne"),
     ommlSlot(node.parameterTwo, "sub", context, node.kind, "multiscript.parameterTwo"),
     ommlSlot(node.parameterThree, "sup", context, node.kind, "multiscript.parameterThree"),
+    ommlSlot(node.parameterOne, "e", context, node.kind, "multiscript.parameterOne"),
   );
 }
 

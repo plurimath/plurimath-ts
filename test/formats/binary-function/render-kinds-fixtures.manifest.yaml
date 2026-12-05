@@ -150,5 +150,5 @@ dependencies:
 payload:
   path: render-kinds-fixtures.json
   schema: plurimath-corpus/render-binary-kinds/1
-  sha256: 0f6a4f8b9376064e5bfde15cf523693ab87c7e4112e08736a85dffb9ef1167b2
-  bytes: 450749
+  sha256: 57cbdc236fadd32b83f7cfa2953b0324b242db254b70ba75356cbfd4d6a634da
+  bytes: 450765

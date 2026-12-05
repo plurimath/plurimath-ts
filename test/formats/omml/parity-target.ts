@@ -8,6 +8,8 @@
  * integers instead let equal-sized swaps (one case regressed, one improved) pass
  * while naming neither, which is the shape of defect these tables exist to catch.
  */
+
+import { readFileSync } from "node:fs";
 import * as C from "../../../src/core/index";
 import { InvalidUncertaintyError, uncertaintyProblem } from "../../../src/core/uncertainty";
 import { toOmml } from "../../../src/formats/omml/renderer";
@@ -18,8 +20,11 @@ export const RENDER = (node: never): string =>
   toOmml(new C.FormulaNode({ value: [node] }) as never);
 
 /**
- * Cases where the port deliberately differs from the gem, keyed by corpus id.
- * Each must have an entry in TODO.plan/deferred.md.
+ * Cases where the port deliberately differs from the gem, keyed by corpus id,
+ * as `test/fixtures/omml/known-divergences.json` records them: that fixture is
+ * also what `scripts/check-initialized-corpus.mjs` holds its writers to, so the
+ * replay through the initialized stages and the vitest suites pin the same
+ * bytes. Each entry must have an entry in TODO.plan/deferred.md.
  *
  * `portOutput` is the port's EXACT bytes today. Asserting only "not the gem's
  * bytes" accepted any corruption at all — a renderer that returned the empty
@@ -29,7 +34,9 @@ export const RENDER = (node: never): string =>
  */
 export const KNOWN_DIVERGENCES: Readonly<
   Record<string, { readonly reason: string; readonly portOutput: string }>
-> = {};
+> = JSON.parse(
+  readFileSync(new URL("../../fixtures/omml/known-divergences.json", import.meta.url), "utf8"),
+);
 
 /**
  * Corpus cases the gem renders and this port refuses — the OMML slice's gap,

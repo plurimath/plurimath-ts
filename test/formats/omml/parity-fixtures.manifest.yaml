@@ -160,5 +160,5 @@ corpus:
 payload:
   path: parity-fixtures.json
   schema: plurimath-corpus/render-parity/2
-  sha256: e7c09c32fd9054693f672d3d92ea6606db3afe412c3e06d90a219bce781e75e8
-  bytes: 1844801
+  sha256: a78861f78e7f0ae3ae3a78e770d1c8c5a6ef26442f2f2b63a7b9eb2977f92509
+  bytes: 1845604

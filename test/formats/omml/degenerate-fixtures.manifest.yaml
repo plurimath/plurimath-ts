@@ -194,5 +194,5 @@ dependencies:
 payload:
   path: degenerate-fixtures.json
   schema: plurimath-corpus/degenerate-slots/1
-  sha256: c34046513a14719b7ed1e5e7ec06370022209fd51708298cbed5b524b737a8fa
-  bytes: 459069
+  sha256: df756d095cfaa00a7df27c1ac7ef5497dbe995a6eb65c6424d090b390393a013
+  bytes: 459435

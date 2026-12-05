@@ -145,7 +145,7 @@ function readCaseSchema(schema: string): CaseSchema | undefined {
  * behind it. A pin that adds a category is a pin this reader is too old to
  * read, so an unknown one stops the load rather than being carried through.
  */
-const ERROR_CATEGORIES: readonly string[] = ["parse_error"];
+export const ERROR_CATEGORIES: readonly string[] = ["parse_error"];
 
 /**
  * Ox is the canonical engine (ARCHITECTURE.md §7). Oga is a parity check, and

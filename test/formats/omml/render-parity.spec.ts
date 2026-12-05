@@ -308,5 +308,15 @@ describeCorpusTargets({
     ["mathml-partial-015", /binaryFunction\.parameterOne: cannot insert a list/],
   ]),
   refused: ["mathml-partial-011", "mathml-partial-015"],
+  // Every fixture-half divergence is a corpus divergence too: the fixture
+  // holds the gem's bytes for the row, the record the port's.
+  divergences: new Map(
+    Object.entries(KNOWN_DIVERGENCES).flatMap(([id, divergence]) => {
+      const gem = fixture.cases.find((row) => row.id === id)?.expected;
+      return gem === undefined
+        ? []
+        : [[id, { port: divergence.portOutput, gem, reason: divergence.reason }] as const];
+    }),
+  ),
   fixtureRows: fixture.cases,
 });

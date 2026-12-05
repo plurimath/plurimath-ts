@@ -8,11 +8,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 216,
-    "equal": 193,
-    "differing": 0,
+    "equal": 187,
+    "differing": 6,
     "unsupported": 23,
     "kinds": {
-      "facade": [95, 92, 0, 3],
+      "facade": [95, 86, 6, 3],
       "typed-model": [20, 10, 0, 10],
       "calls": [68, 68, 0, 0],
       "rejection": [13, 13, 0, 0],
@@ -48,7 +48,14 @@
         ]
       }
     },
-    "differingRows": {}
+    "differingRows": {
+      "mixed-sum-of-cubes": "omml bytes differ",
+      "nary-sum-bounded": "omml bytes differ",
+      "nary-int-bounded": "omml bytes differ",
+      "nary-prod-bounded": "omml bytes differ",
+      "unary-abs": "omml bytes differ",
+      "whitespace-in-subscript": "omml bytes differ"
+    }
   },
   "latex": {
     "commit": "4a23df9293e78f44410ebbc806bf35dfde9a5534",
@@ -59,11 +66,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 525,
-    "equal": 417,
-    "differing": 0,
+    "equal": 408,
+    "differing": 9,
     "unsupported": 108,
     "kinds": {
-      "facade": [125, 125, 0, 0],
+      "facade": [125, 116, 9, 0],
       "typed-model": [247, 139, 0, 108],
       "raw-tree": [139, 139, 0, 0],
       "rejection": [14, 14, 0, 0]
@@ -183,7 +190,17 @@
         ]
       }
     },
-    "differingRows": {}
+    "differingRows": {
+      "latex-nary-sum-bounded": "omml bytes differ",
+      "latex-nary-sum-of-squares": "omml bytes differ",
+      "latex-nary-int-bounded": "omml bytes differ",
+      "latex-nary-int-definite": "omml bytes differ",
+      "latex-nary-prod-subscript": "omml bytes differ",
+      "latex-nary-prod-bounded": "omml bytes differ",
+      "latex-nary-oint-subscript": "omml bytes differ",
+      "latex-text-mbox": "omml bytes differ",
+      "latex-text-mbox-spaced": "omml bytes differ"
+    }
   },
   "unicode": {
     "commit": "4a23df9293e78f44410ebbc806bf35dfde9a5534",
@@ -215,11 +232,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 603,
-    "equal": 598,
-    "differing": 0,
+    "equal": 570,
+    "differing": 28,
     "unsupported": 5,
     "kinds": {
-      "facade": [287, 287, 0, 0],
+      "facade": [287, 259, 28, 0],
       "model-roundtrip": [302, 297, 0, 5],
       "rejection": [14, 14, 0, 0]
     },
@@ -238,7 +255,36 @@
         ]
       }
     },
-    "differingRows": {}
+    "differingRows": {
+      "mathml-over-under-002": "omml bytes differ",
+      "mathml-over-under-003": "omml bytes differ",
+      "mathml-over-under-004": "omml bytes differ",
+      "mathml-over-under-005": "omml bytes differ",
+      "mathml-over-under-006": "omml bytes differ",
+      "mathml-over-under-010": "omml bytes differ",
+      "mathml-over-under-012": "omml bytes differ",
+      "mathml-over-under-015": "omml bytes differ",
+      "mathml-over-under-016": "omml bytes differ",
+      "mathml-over-under-017": "omml bytes differ",
+      "mathml-over-under-019": "omml bytes differ",
+      "mathml-over-under-026": "omml bytes differ",
+      "mathml-over-under-029": "omml bytes differ",
+      "mathml-over-under-030": "omml bytes differ",
+      "mathml-over-under-031": "omml bytes differ",
+      "mathml-over-under-032": "omml bytes differ",
+      "mathml-over-under-033": "omml bytes differ",
+      "mathml-partial-008": "omml bytes differ",
+      "mathml-partial-012": "omml bytes differ",
+      "mathml-partial-013": "omml bytes differ",
+      "mathml-partial-014": "omml bytes differ",
+      "mathml-partial-020": "omml bytes differ",
+      "mathml-partial-022": "omml bytes differ",
+      "mathml-partial-023": "omml bytes differ",
+      "mathml-scripts-005": "omml bytes differ",
+      "mathml-scripts-020": "omml bytes differ",
+      "mathml-scripts-031": "omml bytes differ",
+      "mathml-scripts-032": "omml bytes differ"
+    }
   },
   "omml": {
     "commit": "4a23df9293e78f44410ebbc806bf35dfde9a5534",
@@ -249,11 +295,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 398,
-    "equal": 394,
-    "differing": 0,
+    "equal": 375,
+    "differing": 19,
     "unsupported": 4,
     "kinds": {
-      "facade": [190, 190, 0, 0],
+      "facade": [190, 171, 19, 0],
       "model-roundtrip": [199, 195, 0, 4],
       "rejection": [9, 9, 0, 0]
     },
@@ -268,7 +314,27 @@
         ]
       }
     },
-    "differingRows": {}
+    "differingRows": {
+      "omml-equation-arrays-001": "omml bytes differ",
+      "omml-nary-001": "omml bytes differ",
+      "omml-nary-002": "omml bytes differ",
+      "omml-nary-003": "omml bytes differ",
+      "omml-nary-004": "omml bytes differ",
+      "omml-nary-005": "omml bytes differ",
+      "omml-nary-006": "omml bytes differ",
+      "omml-nary-007": "omml bytes differ",
+      "omml-nary-008": "omml bytes differ",
+      "omml-nary-009": "omml bytes differ",
+      "omml-nary-010": "omml bytes differ",
+      "omml-nary-011": "omml bytes differ",
+      "omml-partial-001": "omml bytes differ",
+      "omml-partial-002": "omml bytes differ",
+      "omml-partial-005": "omml bytes differ",
+      "omml-partial-008": "omml bytes differ",
+      "omml-partial-011": "omml bytes differ",
+      "omml-partial-014": "omml bytes differ",
+      "omml-partial-020": "omml bytes differ"
+    }
   },
   "html": {
     "commit": "4a23df9293e78f44410ebbc806bf35dfde9a5534",

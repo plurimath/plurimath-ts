@@ -19,6 +19,7 @@ import { createOmmlParser } from "../dist/omml-leptris.js";
 import { toUnicodemath } from "../dist/unicodemath.js";
 import { createUnicodemathParser } from "../dist/unicodemath-umath.js";
 import { parseYaml } from "../test/core/corpus-yaml.ts";
+import { selectFacadeSuccessorsForPayloads } from "../test/core/facade-successor-profile.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const entries = process.argv.slice(2);
@@ -71,9 +72,14 @@ const writerProfile = {
   },
 };
 
-function currentFacadeRows(format) {
+// The facade payloads this pin holds, as this script reads them, for the
+// successor selection below.
+const facadePayloads = [];
+const facadeRows = new Map();
+for (const format of Object.keys(generations)) {
   const rows = new Map();
   const dir = join(corpusRoot, "corpus", format);
+  const documents = [];
   for (const name of readdirSync(dir)
     .filter((name) => name.endsWith(".yaml"))
     .sort()) {
@@ -85,12 +91,44 @@ function currentFacadeRows(format) {
       sha256: createHash("sha256").update(bytes).digest("hex"),
     };
     const document = parseYaml(bytes.toString("utf8"));
-    for (const row of document.cases ?? []) {
+    const cases = document.cases ?? [];
+    documents.push({
+      path: `${format}/${name}`,
+      sha256: source.sha256,
+      rows: cases,
+    });
+    for (const row of cases) {
       assert.equal(rows.has(row.id), false, `${format}: duplicate facade id ${row.id}`);
       rows.set(row.id, { row, source });
     }
   }
-  return rows;
+  facadeRows.set(format, rows);
+  facadePayloads.push(...documents);
+}
+// The corpus is frozen: a gem output change reaches this replay as the profile
+// the pin names (test/core/facade-successors.ts), never as an edited row.
+const facadeSuccessors = selectFacadeSuccessorsForPayloads(facadePayloads);
+const supersededRows = new Set(facadeSuccessors.byFrozenId.keys());
+// The divergences the port keeps from the gem, as test/fixtures/omml/
+// known-divergences.json records them (TODO.plan/deferred.md): a writer is held
+// to the port's exact bytes there, and the row is reported as a divergence.
+const knownDivergences = JSON.parse(
+  readFileSync(join(root, "test/fixtures/omml/known-divergences.json"), "utf8"),
+);
+
+/** The expectation a writer is held to: a successor's, else a pinned divergence's, else the row's. */
+function currentObservationOf(row, target) {
+  const successor = facadeSuccessors.byFrozenId.get(row.id);
+  if (successor !== undefined) {
+    if (successor.expected.has(target)) return successor.expected.get(target);
+    if (successor.refusals.has(target)) {
+      return { error: { category: successor.refusals.get(target) } };
+    }
+  }
+  if (target === "omml" && knownDivergences[row.id] !== undefined) {
+    return knownDivergences[row.id].portOutput;
+  }
+  return row.expected[target];
 }
 
 function callOptions(call) {
@@ -125,7 +163,7 @@ for (const [format, generation] of Object.entries(generations)) {
     "payloads",
   );
   const selected = [];
-  const current = currentFacadeRows(format);
+  const current = facadeRows.get(format);
   for (const name of readdirSync(dir)
     .filter((name) => name.endsWith(".yaml"))
     .sort()) {
@@ -155,13 +193,21 @@ for (const [format, generation] of Object.entries(generations)) {
     assert.equal(profile.row.input, row.input, `${format}/${row.id}: facade input changed`);
     assert.deepEqual(profile.row.call, row.call, `${format}/${row.id}: facade call changed`);
     assert.deepEqual(profile.row.model, row.model, `${format}/${row.id}: facade model changed`);
-    const result = { format, id: row.id, source: profile.source, modelEqual: false, writers: [] };
+    const result = {
+      format,
+      id: row.id,
+      source: profile.source,
+      modelEqual: false,
+      superseded: supersededRows.has(row.id),
+      divergence: knownDivergences[row.id] !== undefined,
+      writers: [],
+    };
     try {
       const model = parsers[format](row.input);
       result.modelEqual = isDeepStrictEqual(normalize(model), row.model);
       for (const [target, observation] of Object.entries(row.expected)) {
         const name = target === "unicodemath" ? "unicode" : target;
-        const currentObservation = profile.row.expected[target];
+        const currentObservation = currentObservationOf(profile.row, target);
         assert.ok(currentObservation !== undefined, `${format}/${row.id}: no current ${target}`);
         const expected =
           typeof currentObservation === "string" ? currentObservation : currentObservation.output;
@@ -207,6 +253,8 @@ const summary = {
   writerObservations: outcomes.length,
   qualifiedWriterObservations: outcomes.filter((row) => row.equal).length,
   historicalDifferences: outcomes.filter((row) => row.historicalDifference).length,
+  supersededRows: cases.filter((row) => row.superseded).length,
+  knownDivergences: cases.filter((row) => row.divergence).length,
   failures: cases
     .filter((row) => !row.modelEqual || row.error || row.writers.some((writer) => !writer.equal))
     .map((row) => `${row.format}/${row.id}`),
@@ -217,6 +265,8 @@ const report = {
   entries,
   generations,
   writerProfile,
+  facadeProfiles: facadeSuccessors.profiles,
+  knownDivergences: Object.keys(knownDivergences),
   sources,
   summary,
   cases,

@@ -426,7 +426,7 @@ describe("toDisplay", () => {
 
       const ommlRoot = two().toOmml().replace(/\n\s*/g, "");
       expect(two().toDisplay("omml")).toBe(
-        `|_ Math zone\n  |_ "${ommlRoot}"\n     |_ "<m:t>2</m:t>" text\n`,
+        `|_ Math zone\n  |_ "${ommlRoot}"\n     |_ "<m:r><m:t>2</m:t></m:r>" text\n`,
       );
     });
 
@@ -679,7 +679,7 @@ describe("toDisplay", () => {
           'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
           "<m:oMath><m:r><m:t>x</m:t></m:r><m:r><m:t>+</m:t></m:r><m:r><m:t>y</m:t></m:r>" +
           '<m:r><m:t>=</m:t></m:r><m:r><m:t>2</m:t></m:r></m:oMath></m:oMathPara>"\n' +
-          '     |_ "<m:t>x&#xa0;+&#xa0;y&#xa0;=&#xa0;2</m:t>" text\n',
+          '     |_ "<m:r><m:t>x&#xa0;+&#xa0;y&#xa0;=&#xa0;2</m:t></m:r>" text\n',
       );
     });
 
@@ -700,11 +700,11 @@ describe("toDisplay", () => {
       const ommlRoot = build().toOmml().replace(/\n\s*/g, "");
       expect(build().toDisplay("omml")).toBe(
         `|_ Math zone\n  |_ "${ommlRoot}"\n` +
-          '     |_ "<m:t>x</m:t>" text\n' +
+          '     |_ "<m:r><m:t>x</m:t></m:r>" text\n' +
           '     |_ "<m:t>&lt;</m:t>" text\n' +
-          '     |_ "<m:t>&#x2212;</m:t>" text\n' +
+          '     |_ "<m:r><m:t>&#x2212;</m:t></m:r>" text\n' +
           '     |_ "<m:t>&gt;</m:t>" text\n' +
-          '     |_ "<m:t>y</m:t>" text\n',
+          '     |_ "<m:r><m:t>y</m:t></m:r>" text\n',
       );
     });
 
@@ -795,7 +795,7 @@ describe("toDisplay", () => {
       expect(build().toDisplay("omml")).toBe(
         `|_ Math zone\n  |_ "${ommlRoot}"\n` +
           '     |_ "<m:t>|</m:t>" left\n' +
-          '     |_ "<m:t>x&#xa0;&#x2212;&#xa0;y</m:t>" text\n' +
+          '     |_ "<m:r><m:t>x&#xa0;&#x2212;&#xa0;y</m:t></m:r>" text\n' +
           '     |_ "<m:t>|</m:t>" right\n',
       );
     });
@@ -969,7 +969,7 @@ describe("toDisplay", () => {
           '        |     |_ "sin" function name\n' +
           '        |     |_ "<m:d><m:dPr><m:begChr m:val="("/><m:sepChr m:val=""/>' +
           '<m:endChr m:val=")"/></m:dPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:d>" argument\n' +
-          '        |        |_ "<m:t>x</m:t>" text\n' +
+          '        |        |_ "<m:r><m:t>x</m:t></m:r>" text\n' +
           '        |_ "<m:t>x</m:t>" denominator\n',
       );
     });
@@ -1124,7 +1124,7 @@ describe("toDisplay strips ASCII whitespace from a Left/Right delimiter line", (
       );
       expect(buildTreeDump(leftRight(delimiter), "omml").split("\n").slice(-4)).toEqual([
         `     "<m:t>${leaf}</m:t>" left`,
-        '     "<m:t>x</m:t>" text',
+        '     "<m:r><m:t>x</m:t></m:r>" text',
         `     "<m:t>${leaf}</m:t>" right`,
         "",
       ]);

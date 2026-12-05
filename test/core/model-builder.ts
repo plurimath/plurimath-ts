@@ -106,6 +106,7 @@ import {
 import { NODE_SPECS } from "../../src/core/normalize";
 import { loadPinnedCorpus, PINNED_CORPUS_ROOT, REPO_ROOT, readExclusions } from "./corpus-pin";
 import { parseYaml, type YamlValue } from "./corpus-yaml";
+import { type CorpusSuccessor, selectFacadeSuccessors } from "./facade-successors";
 
 type Init = Record<string, unknown>;
 
@@ -310,6 +311,13 @@ export interface CorpusCase {
   readonly expected: ReadonlyMap<string, string>;
   /** The targets the gem refused to render, mapped to the error category. */
   readonly refusals: ReadonlyMap<string, string>;
+  /**
+   * Set when a selected facade successor profile supersedes this row
+   * (`test/core/facade-successors.ts`): `expected` and `refusals` are then the
+   * successor's, and `id` stays the frozen row's, so a check keyed by id keeps
+   * addressing one row. The successor's own id is `successor.id`.
+   */
+  readonly successor?: CorpusSuccessor;
 }
 
 /**
@@ -324,6 +332,7 @@ export interface CorpusCase {
  */
 export function readCorpusCases(root: string = PINNED_CORPUS_ROOT): readonly CorpusCase[] {
   const corpus = loadPinnedCorpus(root);
+  const successors = selectFacadeSuccessors(corpus).byFrozenId;
   const withheld = new Set(readExclusions().map((entry) => entry.id));
   const cases: CorpusCase[] = [];
   for (const entry of corpus.cases) {
@@ -331,13 +340,15 @@ export function readCorpusCases(root: string = PINNED_CORPUS_ROOT): readonly Cor
     if (!isSerializedNode(entry.model)) {
       throw new Error(`case ${entry.id}: "model" is not a serialized node`);
     }
+    const successor = successors.get(entry.id);
     cases.push({
       id: entry.id,
       input: entry.input,
       inputFormat: entry.inputFormat,
       model: entry.model,
-      expected: entry.expected,
-      refusals: entry.refusals,
+      expected: successor?.expected ?? entry.expected,
+      refusals: successor?.refusals ?? entry.refusals,
+      ...(successor === undefined ? {} : { successor }),
     });
   }
   if (cases.length === 0) {

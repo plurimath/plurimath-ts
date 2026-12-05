@@ -66,7 +66,7 @@ function encodeOmmlText(value: string, kind: string): string {
  * oracle) rather than raising, so a miss here renders empty exactly the same
  * way.
  */
-export function renderText(node: NodeOf<"text">): XmlElement {
+export function renderTextElement(node: NodeOf<"text">): XmlElement {
   // `text << (parse_text("omml") || parameter_one)` with a nil `parameter_one`
   // writes an EMPTY-content `m:t`, not a self-closed one. Measured on the
   // pinned oracle `00c52783`: `Text.new(nil)` writes `<m:t></m:t>` from
@@ -85,20 +85,35 @@ export function renderText(node: NodeOf<"text">): XmlElement {
 }
 
 /**
- * `Text#insert_t_tag` (text.rb:49-59): `m:rPr/m:sty` is added for every
- * `@lang` EXCEPT the string `"omml"` — `@lang&.to_s != "omml"` — so a `null`
- * lang (the common case) gets the style run same as any other non-`"omml"`
- * lang, and only `lang: "omml"` skips it. Measured on the oracle at
- * `00c52783`: `Text.new("hello", lang: :omml).insert_t_tag` yields
+ * The run a text is written in. `Text#insert_t_tag` (text.rb:49-59) adds
+ * `m:rPr/m:sty` for every `@lang` EXCEPT the string `"omml"` —
+ * `@lang&.to_s != "omml"` — so a `null` lang (the common case) gets the style
+ * run same as any other non-`"omml"` lang, and only `lang: "omml"` skips it.
+ * Measured on the oracle at `00c52783`:
+ * `Text.new("hello", lang: :omml).insert_t_tag` yields
  * `<m:r><m:t>hello</m:t></m:r>` with no `m:rPr`, while `lang: nil` and
  * `lang: "somethingelse"` both add the `m:rPr/m:sty` wrapper.
  */
-export function renderTextInserted(node: NodeOf<"text">, _context: RenderContext): XmlElement {
+function textRun(node: NodeOf<"text">, content: XmlElement): XmlElement {
   if (node.lang === "omml") {
-    return new XmlElement("m:r").append(renderText(node));
+    return new XmlElement("m:r").append(content);
   }
   const properties = new XmlElement("m:rPr").append(
     new XmlElement("m:sty").setAttribute("m:val", "p"),
   );
-  return new XmlElement("m:r").append(properties, renderText(node));
+  return new XmlElement("m:r").append(properties, content);
+}
+
+/**
+ * `Text#to_omml_without_math_tag`: a text is a run wherever it is written.
+ * ECMA-376 has no bare `m:t` in an oMath or in an argument, and the gem wraps
+ * it there as it wraps it in an argument.
+ */
+export function renderText(node: NodeOf<"text">): XmlElement {
+  return textRun(node, renderTextElement(node));
+}
+
+/** `Text#insert_t_tag`: the same run. */
+export function renderTextInserted(node: NodeOf<"text">, _context: RenderContext): XmlElement {
+  return renderText(node);
 }

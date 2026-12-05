@@ -56,6 +56,18 @@ import { serializeRendered } from "../../../src/formats/omml/render-shared";
 import { toOmml, toOmmlWithoutMathTag } from "../../../src/formats/omml/renderer";
 
 const xml = (...lines: readonly string[]): string => `${lines.join("\n")}\n`;
+// plurimath 0.12.7: a text's own fragment is a run (`Text#to_omml_without_math_tag`
+// is `insert_t_tag`), with `m:rPr/m:sty` for every lang but "omml".
+const textRun = (body: string): string =>
+  xml(
+    "<m:r>",
+    "  <m:rPr>",
+    '    <m:sty m:val="p"/>',
+    "  </m:rPr>",
+    `  <m:t>${body}</m:t>`,
+    "</m:r>",
+  );
+
 const symbol = (value = "x") => new SymbolNode({ value });
 const nestedOverset = () =>
   new OversetNode({ options: {}, parameterOne: symbol("x"), parameterTwo: symbol("y") });
@@ -469,8 +481,8 @@ const specializedNary = (operator: string, limitLocation: "subSup" | "undOvr"): 
     "  <m:naryPr>",
     `    <m:chr m:val="${operator}"/>`,
     `    <m:limLoc m:val="${limitLocation}"/>`,
-    '    <m:subHide m:val="0"/>',
-    '    <m:supHide m:val="0"/>',
+    '    <m:subHide m:val="off"/>',
+    '    <m:supHide m:val="off"/>',
     "  </m:naryPr>",
     "  <m:sub>",
     "    <m:r>",
@@ -516,10 +528,10 @@ const limitXml = (position: "Low" | "Upp", limit: string, base = "x"): string =>
 
 const UNDERSET_ACCENT = xml(
   "<m:groupChr>",
-  "  <m:groupChrPR>",
+  "  <m:groupChrPr>",
   '    <m:chr m:val="_"/>',
   '    <m:pos m:val="bot"/>',
-  "  </m:groupChrPR>",
+  "  </m:groupChrPr>",
   "  <m:e>",
   "    <m:r>",
   "      <m:t>x</m:t>",
@@ -599,13 +611,16 @@ const absoluteXml = (includeOpen: boolean, includeClose: boolean, body = RUN_X):
   xml(
     "<m:d>",
     "  <m:dPr>",
-    "    <w:rPr>",
-    '      <w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>',
-    "    </w:rPr>",
     ...(includeOpen ? ['    <m:begChr m:val="|"/>'] : []),
-    ...(includeClose ? ['    <m:endChr m:val="|"/>'] : []),
     '    <m:sepChr m:val=""/>',
+    ...(includeClose ? ['    <m:endChr m:val="|"/>'] : []),
     "    <m:grow/>",
+    // ECMA-376 CT_DPr: begChr?, sepChr?, endChr?, grow?, shp?, ctrlPr?.
+    "    <m:ctrlPr>",
+    "      <w:rPr>",
+    '        <w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>',
+    "      </w:rPr>",
+    "    </m:ctrlPr>",
     "  </m:dPr>",
     "  <m:e>",
     ...indentFragment(body, 4),
@@ -822,8 +837,8 @@ function naryContractXml(
     "  <m:naryPr>",
     `    <m:chr m:val="${operator}"/>`,
     '    <m:limLoc m:val="subSup"/>',
-    ...(values[0] === null ? ['    <m:subHide m:val="1"/>'] : []),
-    ...(values[1] === null ? ['    <m:supHide m:val="1"/>'] : []),
+    ...(values[0] === null ? ['    <m:subHide m:val="on"/>'] : []),
+    ...(values[1] === null ? ['    <m:supHide m:val="on"/>'] : []),
     "    <m:ctrlPr>",
     "      <w:rPr>",
     '        <w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>',
@@ -935,7 +950,7 @@ describe("OMML first vertical slice", () => {
     expect(toOmmlWithoutMathTag(new MrowNode({ value: [symbol()] }))).toBe(RUN_X);
     expect(toOmmlWithoutMathTag(symbol())).toBe("x");
     expect(toOmmlWithoutMathTag(new NumberNode({ value: "1" }))).toBe(xml("<m:t>1</m:t>"));
-    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "x" }))).toBe(xml("<m:t>x</m:t>"));
+    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "x" }))).toBe(textRun("x"));
   });
 
   it("pins Text's distinct insert_t_tag run properties", () => {
@@ -956,15 +971,9 @@ describe("OMML first vertical slice", () => {
   });
 
   it("normalizes ordinary Text independently of unicode[:name] lookup", () => {
-    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "a b" }))).toBe(
-      xml("<m:t>a&#xa0;b</m:t>"),
-    );
-    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "π" }))).toBe(
-      xml("<m:t>&#x3c0;</m:t>"),
-    );
-    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "&pi;" }))).toBe(
-      xml("<m:t>&#x3c0;</m:t>"),
-    );
+    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "a b" }))).toBe(textRun("a&#xa0;b"));
+    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "π" }))).toBe(textRun("&#x3c0;"));
+    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "&pi;" }))).toBe(textRun("&#x3c0;"));
     expect(toOmml(new FormulaNode({ value: [new TextNode({ parameterOne: "a b" })] }))).toBe(
       xml(
         ROOT_OPEN,
@@ -2955,18 +2964,18 @@ describe("generated OMML symbol data", () => {
     // block substitutes the empty string for the `nil` `symbol_value`
     // answer, so this table renders it empty too.
     expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "unicode[:kappa]" }))).toBe(
-      xml("<m:t>&#x3ba;</m:t>"),
+      textRun("&#x3ba;"),
     );
     expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "unicode[:tilde]" }))).toBe(
-      xml("<m:t>~</m:t>"),
+      textRun("~"),
     );
     expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "unicode[:nosuchname]" }))).toBe(
-      xml("<m:t></m:t>"),
+      textRun(""),
     );
     // `encodeOmmlText` turns every space into `&#xa0;` BEFORE the token
     // substitution runs, so a space next to a token survives as the entity.
     expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "a unicode[:kappa] b" }))).toBe(
-      xml("<m:t>a&#xa0;&#x3ba;&#xa0;b</m:t>"),
+      textRun("a&#xa0;&#x3ba;&#xa0;b"),
     );
   });
 
@@ -4252,24 +4261,20 @@ describe("OMML Text control-character encoding", () => {
   it.each(CONTROL_TEXT_BODIES)("encodes %s as its own hex reference", (_label, codepoint, body) => {
     expect(
       toOmmlWithoutMathTag(new TextNode({ parameterOne: String.fromCodePoint(codepoint) })),
-    ).toBe(xml(`<m:t>${body}</m:t>`));
+    ).toBe(textRun(body));
   });
 
   it("leaves printable ASCII alone apart from the five basic entities", () => {
     expect(
       toOmmlWithoutMathTag(new TextNode({ parameterOne: "~!#$%()*+,-./0:;=?@[\\]^_`{|}" })),
-    ).toBe(xml("<m:t>~!#$%()*+,-./0:;=?@[\\]^_`{|}</m:t>"));
-    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: ">" }))).toBe(
-      xml("<m:t>&#x3e;</m:t>"),
-    );
-    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "&#x20;" }))).toBe(
-      xml("<m:t> </m:t>"),
-    );
+    ).toBe(textRun("~!#$%()*+,-./0:;=?@[\\]^_`{|}"));
+    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: ">" }))).toBe(textRun("&#x3e;"));
+    expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "&#x20;" }))).toBe(textRun(" "));
   });
 
   it("encodes an astral character from its own codepoint", () => {
     expect(toOmmlWithoutMathTag(new TextNode({ parameterOne: "\u{1D400}" }))).toBe(
-      xml("<m:t>&#x1d400;</m:t>"),
+      textRun("&#x1d400;"),
     );
   });
 

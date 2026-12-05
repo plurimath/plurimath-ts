@@ -18,17 +18,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
+  ERROR_CATEGORIES,
   loadPinnedCorpus,
   type PayloadRecord,
   type PinnedCase,
   type PinnedCorpus,
 } from "./corpus-pin";
+import { REFUSAL_CATEGORIES } from "./facade-successor-profile";
 import {
   type FacadeSelection,
   type FacadeSuccessorPins,
   PINS_SCHEMA,
   readFacadeSuccessorPins,
   selectFacadeSuccessors,
+  selectFacadeSuccessorsForPayloads,
 } from "./facade-successors";
 import { readCorpusCases } from "./model-builder";
 
@@ -147,6 +150,10 @@ describe("the facade successor pin", () => {
       }),
     );
     expect(() => readFacadeSuccessorPins(path)).toThrow(/schema is/);
+  });
+
+  it("turns an output into a refusal in the corpus reader's categories alone", () => {
+    expect(REFUSAL_CATEGORIES).toStrictEqual(ERROR_CATEGORIES);
   });
 });
 
@@ -282,7 +289,7 @@ describe("a written profile", () => {
     {
       label: "a successor naming a target the row does not carry",
       text: profile([successor({ html: "new" })]),
-      message: /does not carry as an output/,
+      message: /does not carry \(/,
     },
     {
       label: "a refusal turned back into an output",
@@ -339,6 +346,27 @@ describe("a written profile", () => {
     });
     expect(selection.byFrozenId.size).toBe(0);
     expect(selection.profiles).toStrictEqual([]);
+  });
+
+  it("selects over payloads a caller read itself, with the same checks", () => {
+    const text = profile([successor({ omml: "new" })]);
+    const rawRows = ROWS.map((entry) => ({
+      id: entry.id,
+      expected: Object.fromEntries(entry.expected),
+    }));
+    const payload = { path: "mathml/nary.yaml", sha256: sha256(PAYLOAD), rows: rawRows };
+    const pins_ = pins(text);
+    const selection = selectFacadeSuccessorsForPayloads([payload], pins_);
+    expect(selection.byFrozenId.get("nary-1")?.expected.get("omml")).toBe("new");
+    expect(() =>
+      selectFacadeSuccessorsForPayloads([{ ...payload, sha256: sha256("moved") }], pins_),
+    ).toThrow(/source checksum differs/);
+    expect(() =>
+      selectFacadeSuccessorsForPayloads([{ ...payload, path: "mathml/other.yaml" }], pins_),
+    ).toThrow(/holds no payload/);
+    expect(() => selectFacadeSuccessorsForPayloads([{ ...payload, rows: [] }], pins_)).toThrow(
+      /expected exactly one frozen source row/,
+    );
   });
 });
 

@@ -116,8 +116,9 @@ export function renderNary(node: NodeOf<"nary">, context: RenderContext): XmlEle
     // `Nary#hide_tags` is `return nar unless field.nil?` — an explicit nil test,
     // NOT Ruby-falsy: a `false` slot keeps its hide tag off. An absent field
     // reads as `nil` in Ruby, so `undefined` counts alongside `null` here.
-    isNil(node.parameterTwo) ? new XmlElement("m:subHide").setAttribute("m:val", "1") : null,
-    isNil(node.parameterThree) ? new XmlElement("m:supHide").setAttribute("m:val", "1") : null,
+    // ST_OnOff spells its values on and off.
+    isNil(node.parameterTwo) ? new XmlElement("m:subHide").setAttribute("m:val", "on") : null,
+    isNil(node.parameterThree) ? new XmlElement("m:supHide").setAttribute("m:val", "on") : null,
     controlProperties(),
   );
   return new XmlElement("m:nary").append(

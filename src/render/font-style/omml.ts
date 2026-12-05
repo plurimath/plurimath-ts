@@ -1,4 +1,10 @@
-import { hasNodeKind, type MathNode, RenderError } from "../../core/index";
+import {
+  hasNodeKind,
+  type MathNode,
+  type NodeParameter,
+  RenderError,
+  TextNode,
+} from "../../core/index";
 import {
   describeSlot,
   FORMAT,
@@ -6,8 +12,10 @@ import {
   type OmmlRendered,
   type RenderContext,
   symbolTextTag,
+  textElement,
 } from "../../formats/omml/render-shared";
 import { XmlElement } from "../../xml/index";
+import { renderTextElement } from "../text/omml";
 
 interface FontProperties {
   readonly sty: string | null;
@@ -57,16 +65,36 @@ export function renderFontStyle(node: NodeOf<"fontStyle">, context: RenderContex
   }
 
   const parameter = node.parameterOne as MathNode;
+  // A text, a boxed text and a string literal build their run here, around the
+  // bare text the way the gem's `font_style_t_tag` does.
   const child =
     parameter.kind === "symbol"
       ? symbolTextTag(parameter, node.kind, "fontStyle.parameterOne")
-      : context.render(parameter);
+      : parameter.kind === "text"
+        ? [renderTextElement(parameter)]
+        : parameter.kind === "unaryFunction" && parameter.name === "Mbox"
+          ? [renderTextElement(new TextNode({ parameterOne: parameter.parameterOne ?? "" }))]
+          : parameter.kind === "unaryFunction" && parameter.name === "Ms"
+            ? [textElement(`“${msLiteral(parameter.parameterOne, node.kind)}”`)]
+            : context.render(parameter);
   const children = flattenRendered(child);
   if (children.length === 0) return styledRun(properties);
   if (children.every((value) => typeof value === "string" || value.name === "m:t")) {
     return styledRun(properties).append(children);
   }
   return children.map((value) => styleRendered(value, properties));
+}
+
+/** The raw interpolation of an ms literal, as `ms.rb` writes it. */
+function msLiteral(value: NodeParameter | undefined, kind: string): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  throw new RenderError(
+    `fontStyle.parameterOne: is ${describeSlot(value)} — only a string or nil is measured; ` +
+      "interpolating anything else risks a non-reproducible #inspect",
+    FORMAT,
+    kind,
+  );
 }
 
 function fontProperties(node: NodeOf<"fontStyle">): FontProperties {

@@ -457,8 +457,8 @@ export function renderFixedNary(
     // suppress the operator there and must suppress it here too.
     new XmlElement("m:chr").setAttribute("m:val", present(node.hideFunctionName) ? "" : operator),
     new XmlElement("m:limLoc").setAttribute("m:val", limitLocation),
-    new XmlElement("m:subHide").setAttribute("m:val", present(node.parameterOne) ? "0" : "1"),
-    new XmlElement("m:supHide").setAttribute("m:val", present(node.parameterTwo) ? "0" : "1"),
+    new XmlElement("m:subHide").setAttribute("m:val", present(node.parameterOne) ? "off" : "on"),
+    new XmlElement("m:supHide").setAttribute("m:val", present(node.parameterTwo) ? "off" : "on"),
   );
 
   return new XmlElement("m:nary").append(

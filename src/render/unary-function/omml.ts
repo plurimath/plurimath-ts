@@ -14,6 +14,7 @@ import {
   renderUnaryValue,
   requireElement,
   requireNodeList,
+  styledRun,
   textElement,
   wordRunProperties,
 } from "../../formats/omml/render-shared";
@@ -57,7 +58,7 @@ import { renderText } from "../text/omml";
  * `Msgroup` (`omml_value` alone, no strict-list requirement),
  * `Merror` and `Msline` (always empty), `Sup` (a `sup` run unless hidden, then
  * the value — no empty-slot guard), `Mglyph` (one run, alt text or a numeric
- * entity) and `Ms` (one bare `m:t`, no `m:r` around it).
+ * entity) and `Ms` (a plain run around the literal).
  */
 const OMML_BASE_UNARY_CLASSES: ReadonlySet<string> = new Set([
   "Arccos",
@@ -128,8 +129,7 @@ export function renderUnaryFunction(
       return renderTable(new TableNode({ value: node.parameterOne }), context);
     case "Mbox":
       // `mbox.rb:24`: `Text.new(parameter_one).to_omml_without_math_tag`, the
-      // bare `m:t` — no run around it, which is the formula boundary's job for
-      // a `Text` and not for this class.
+      // text's own run — the same shape it takes inside an argument.
       return renderText(mboxText(node.parameterOne));
     case "Longdiv":
     case "Scarries":
@@ -159,9 +159,9 @@ export function renderUnaryFunction(
       // `none.rb:15-17`: `empty_tag` — a zero-width-space run.
       return plainRun("&#8203;");
     case "Ms":
-      // `ms.rb:16-18`: one bare `m:t` run, no `m:r` around it — the slot
-      // interpolated raw, like the ascii/latex twins.
-      return [textElement(`“${msValue(node.parameterOne, node.kind)}”`)];
+      // `ms.rb:16-18`: a plain run around the literal — ECMA-376 has no bare
+      // `m:t` — the slot interpolated raw, like the ascii/latex twins.
+      return [styledRun(`“${msValue(node.parameterOne, node.kind)}”`)];
     default:
       if (OMML_BASE_UNARY_CLASSES.has(node.name)) {
         return renderUnaryCarrier(node, context, node.name.toLowerCase());
@@ -203,8 +203,8 @@ function renderCancel(node: NodeOf<"unaryFunction">, context: RenderContext): Om
  * `Text#to_omml_without_math_tag` reads its slot through
  * `HTMLEntities#decode`, which answers `""` for nil (`text.rb:144-150`), so
  * here an absent slot and the empty string are the same text: measured on the
- * pinned oracle `00c52783`, `Mbox.new(nil)` and `Mbox.new("")` both give
- * `<m:t></m:t>`. Every other shape reaches `renderText` as it is.
+ * pinned oracle `00c52783`, `Mbox.new(nil)` and `Mbox.new("")` both give the
+ * empty text. Every other shape reaches `renderText` as it is.
  */
 function mboxText(parameterOne: NodeParameter | undefined): NodeOf<"text"> {
   return new TextNode({ parameterOne: parameterOne ?? "" });

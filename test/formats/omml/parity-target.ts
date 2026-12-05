@@ -8,6 +8,8 @@
  * integers instead let equal-sized swaps (one case regressed, one improved) pass
  * while naming neither, which is the shape of defect these tables exist to catch.
  */
+
+import { readFileSync } from "node:fs";
 import * as C from "../../../src/core/index";
 import { InvalidUncertaintyError, uncertaintyProblem } from "../../../src/core/uncertainty";
 import { toOmml } from "../../../src/formats/omml/renderer";
@@ -18,8 +20,11 @@ export const RENDER = (node: never): string =>
   toOmml(new C.FormulaNode({ value: [node] }) as never);
 
 /**
- * Cases where the port deliberately differs from the gem, keyed by corpus id.
- * Each must have an entry in TODO.plan/deferred.md.
+ * Cases where the port deliberately differs from the gem, keyed by corpus id,
+ * as `test/fixtures/omml/known-divergences.json` records them: that fixture is
+ * also what `scripts/check-initialized-corpus.mjs` holds its writers to, so the
+ * replay through the initialized stages and the vitest suites pin the same
+ * bytes. Each entry must have an entry in TODO.plan/deferred.md.
  *
  * `portOutput` is the port's EXACT bytes today. Asserting only "not the gem's
  * bytes" accepted any corruption at all — a renderer that returned the empty
@@ -29,14 +34,9 @@ export const RENDER = (node: never): string =>
  */
 export const KNOWN_DIVERGENCES: Readonly<
   Record<string, { readonly reason: string; readonly portOutput: string }>
-> = {
-  "mathml-over-under-015": {
-    reason:
-      "OMML colour run properties (plurimath 0.12, writer-fidelity-v1/v2) are not ported: the gem writes w:color on the coloured run, the port writes the row without it. Everything else is the gem's 0.12.7 output - the n-ary hide flags spell off, as writer-omml-conformance-v1 records for every other row; this row's gem bytes come from writer-fidelity-v2, which superseded it before the flags change.",
-    portOutput:
-      '<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mo="http://schemas.microsoft.com/office/mac/office/2008/main" xmlns:mv="urn:schemas-microsoft-com:mac:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">\n  <m:oMath>\n    <m:nary>\n      <m:naryPr>\n        <m:chr m:val="∑"/>\n        <m:limLoc m:val="undOvr"/>\n        <m:subHide m:val="off"/>\n        <m:supHide m:val="off"/>\n      </m:naryPr>\n      <m:sub>\n        <m:r>\n          <m:t>i</m:t>\n        </m:r>\n        <m:r>\n          <m:t>=</m:t>\n        </m:r>\n        <m:r>\n          <m:t>&#x2260;</m:t>\n        </m:r>\n      </m:sub>\n      <m:sup>\n        <m:r>\n          <m:t>33</m:t>\n        </m:r>\n      </m:sup>\n      <m:e>\n        <m:r>\n          <m:t>&#8203;</m:t>\n        </m:r>\n      </m:e>\n    </m:nary>\n  </m:oMath>\n</m:oMathPara>\n',
-  },
-};
+> = JSON.parse(
+  readFileSync(new URL("../../fixtures/omml/known-divergences.json", import.meta.url), "utf8"),
+);
 
 /**
  * Corpus cases the gem renders and this port refuses — the OMML slice's gap,

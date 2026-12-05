@@ -1,0 +1,381 @@
+/**
+ * The facade successor reader, proven against written profiles rather than
+ * argued from the code.
+ *
+ * Two fixtures are used. The **real** pin is read against the real pinned
+ * corpus: its 61 corpus successors must each replace the `omml` expectation of
+ * one frozen row and nothing else, and `readCorpusCases()` must carry exactly
+ * those. The negatives are **synthetic**: a one-row corpus and a profile
+ * written from scratch into a scratch directory, each damaged in one way, so
+ * every refusal is exercised on a fixture that is valid for every other
+ * reason. A negative test whose fixture was broken for some other reason
+ * proves nothing.
+ */
+
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  loadPinnedCorpus,
+  type PayloadRecord,
+  type PinnedCase,
+  type PinnedCorpus,
+} from "./corpus-pin";
+import {
+  type FacadeSelection,
+  type FacadeSuccessorPins,
+  PINS_SCHEMA,
+  readFacadeSuccessorPins,
+  selectFacadeSuccessors,
+} from "./facade-successors";
+import { readCorpusCases } from "./model-builder";
+
+const scratches: string[] = [];
+
+function scratch(): string {
+  const root = mkdtempSync(join(tmpdir(), "plurimath-facade-"));
+  scratches.push(root);
+  return root;
+}
+
+afterAll(() => {
+  for (const root of scratches) rmSync(root, { recursive: true, force: true });
+});
+
+const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+
+const PAYLOAD = "payload";
+const SOURCE = { path: "corpus/mathml/nary.yaml", id: "nary-1", sha256: sha256(PAYLOAD) };
+const NAME = "writer-probe-v1";
+
+/** A one-row corpus, the row's payload bytes recorded as the provenance. */
+function corpus(rows: PinnedCase[], payloadSha = sha256(PAYLOAD)): PinnedCorpus {
+  const record: PayloadRecord = { path: "mathml/nary.yaml", sha256: payloadSha, bytes: 0 };
+  return {
+    root: "/unused",
+    provenance: {
+      schema: "unused",
+      committable: true,
+      xmlEngine: "unused",
+      oracleVersion: "unused",
+      oracleCommit: "0".repeat(40),
+      payloads: [record],
+    },
+    payloads: [
+      { path: record.path, group: "nary", inputFormat: "mathml", targets: ["omml"], cases: rows },
+    ],
+    cases: rows,
+    rejectionPayloads: [],
+    rejections: [],
+    callsPayloads: [],
+    calls: [],
+    pendingPayloads: [],
+  };
+}
+
+function row(id: string, expected: Record<string, string>, refusals: Record<string, string> = {}) {
+  return {
+    id,
+    group: "nary",
+    input: "<math/>",
+    inputFormat: "mathml",
+    preprocessed: "<math/>",
+    expected: new Map(Object.entries(expected)),
+    refusals: new Map(Object.entries(refusals)),
+    parseTree: null,
+    model: null,
+  } as unknown as PinnedCase;
+}
+
+const ROWS = [row("nary-1", { omml: "<m:oMathPara>old</m:oMathPara>" })];
+
+/** A profile as the testsuite's generator writes it. */
+function profile(cases: unknown[], name = NAME): string {
+  return `${JSON.stringify(
+    { schema: "plurimath-facade/successors/1", profile: name, producer: {}, cases },
+    null,
+    2,
+  )}\n`;
+}
+
+function successor(expected: Record<string, unknown>, source = SOURCE, name = NAME) {
+  return { id: `${source.id}-${name}`, source, expected };
+}
+
+/** A pin selecting each written profile, read from where it was written. */
+function pins(...texts: string[]): FacadeSuccessorPins {
+  const dir = join(scratch(), "facade");
+  mkdirSync(dir, { recursive: true });
+  return {
+    schema: PINS_SCHEMA,
+    testsuiteCommit: "0".repeat(40),
+    profiles: texts.map((text, index) => {
+      const name = index === 0 ? NAME : `writer-probe-${index + 1}-v1`;
+      const path = join(dir, `${name}.json`);
+      writeFileSync(path, text);
+      return { name, path, sha256: sha256(text) };
+    }),
+  };
+}
+
+function select(text: string, rows = ROWS, payloadSha?: string): FacadeSelection {
+  return selectFacadeSuccessors(corpus(rows, payloadSha), pins(text));
+}
+
+describe("the facade successor pin", () => {
+  it("names writer-omml-conformance-v1, taken at the commit that published it", () => {
+    const pin = readFacadeSuccessorPins();
+    expect(pin.schema).toBe(PINS_SCHEMA);
+    expect(pin.profiles.map((entry) => entry.name)).toStrictEqual(["writer-omml-conformance-v1"]);
+    expect(pin.testsuiteCommit).toBe("df529c71b01afb7e09967e2d80d5d04ca789bcf2");
+    for (const entry of pin.profiles) {
+      expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
+    }
+  });
+
+  it("refuses a pin with another schema", () => {
+    const path = join(scratch(), "pins.json");
+    writeFileSync(
+      path,
+      JSON.stringify({
+        schema: "plurimath.ts-facade-successor-pins/2",
+        // biome-ignore lint/style/useNamingConvention: the pin's wire name
+        testsuite_commit: "0".repeat(40),
+        profiles: [],
+      }),
+    );
+    expect(() => readFacadeSuccessorPins(path)).toThrow(/schema is/);
+  });
+});
+
+describe("the selected profile, against the pinned corpus", () => {
+  const selection = selectFacadeSuccessors(loadPinnedCorpus());
+
+  it("supersedes 61 corpus rows and names 80 renderer rows it does not replay", () => {
+    expect(selection.profiles).toStrictEqual(["writer-omml-conformance-v1"]);
+    expect(selection.byFrozenId.size).toBe(61);
+    expect(selection.rendererRows).toHaveLength(80);
+  });
+
+  it("changes the omml expectation alone, under an id that names the frozen row", () => {
+    // The frozen rows, before any successor: `loadPinnedCorpus()`, not
+    // `readCorpusCases()`, which carries the successors this test is about.
+    const frozen = new Map<string, PinnedCase>(
+      loadPinnedCorpus().cases.map((entry) => [entry.id, entry] as const),
+    );
+    for (const [id, successor] of selection.byFrozenId) {
+      const entry = frozen.get(id);
+      if (entry === undefined) throw new Error(`${id}: not a frozen row`);
+      expect(successor.id).toBe(`${id}-writer-omml-conformance-v1`);
+      expect([...successor.expected.keys()].sort()).toStrictEqual(
+        [...entry.expected.keys()].sort(),
+      );
+      expect([...successor.refusals.keys()].sort()).toStrictEqual(
+        [...entry.refusals.keys()].sort(),
+      );
+      for (const target of successor.expected.keys()) {
+        if (target !== "omml") {
+          expect(successor.expected.get(target)).toBe(entry.expected.get(target));
+        }
+      }
+      expect(successor.expected.get("omml")).not.toBe(entry.expected.get("omml"));
+    }
+  });
+
+  it("is what readCorpusCases carries, and nothing else is", () => {
+    const superseded = readCorpusCases().filter((entry) => entry.successor !== undefined);
+    expect(superseded.map((entry) => entry.id).sort()).toStrictEqual(
+      [...selection.byFrozenId.keys()].sort(),
+    );
+    for (const entry of superseded) {
+      expect(entry.expected).toBe(entry.successor?.expected);
+      expect(entry.refusals).toBe(entry.successor?.refusals);
+    }
+  });
+});
+
+describe("a written profile", () => {
+  it("replaces the named output and leaves the rest of the row", () => {
+    const selection = select(profile([successor({ omml: "<m:oMathPara>new</m:oMathPara>" })]));
+    expect(selection.byFrozenId.get("nary-1")?.expected.get("omml")).toBe(
+      "<m:oMathPara>new</m:oMathPara>",
+    );
+    expect(selection.byFrozenId.get("nary-1")?.id).toBe("nary-1-writer-probe-v1");
+    expect(selection.rendererRows).toStrictEqual([]);
+  });
+
+  it("writes {output: ...} as the frozen row's cases/2 spelling of an output", () => {
+    const selection = select(
+      profile([successor({ omml: { output: "<m:oMathPara>new</m:oMathPara>" } })]),
+    );
+    expect(selection.byFrozenId.get("nary-1")?.expected.get("omml")).toBe(
+      "<m:oMathPara>new</m:oMathPara>",
+    );
+  });
+
+  it("turns an output into a refusal when the profile records one", () => {
+    const selection = select(
+      profile([successor({ omml: { error: { category: "parse_error" } } })]),
+    );
+    const selected = selection.byFrozenId.get("nary-1");
+    if (selected === undefined) throw new Error("the successor was not selected");
+    expect(selected.expected.has("omml")).toBe(false);
+    expect(selected.refusals.get("omml")).toBe("parse_error");
+  });
+
+  it("refuses a profile whose name is not the one the pin selected", () => {
+    const text = profile([successor({ omml: "new" })], "writer-other-v1");
+    expect(() => select(text)).toThrow(/facade profile differs from the selected name/);
+  });
+
+  it("refuses a file whose sha256 is not the pinned one", () => {
+    const text = profile([successor({ omml: "new" })]);
+    const pin = pins(text);
+    const damaged: FacadeSuccessorPins = {
+      ...pin,
+      profiles: pin.profiles.map((entry) => ({ ...entry, sha256: "0".repeat(64) })),
+    };
+    expect(() => selectFacadeSuccessors(corpus(ROWS), damaged)).toThrow(/the pin records/);
+  });
+
+  const refusals: {
+    readonly label: string;
+    readonly text: string;
+    readonly message: RegExp;
+    readonly rows?: PinnedCase[];
+    readonly payloadSha?: string;
+  }[] = [
+    {
+      label: "a successor whose id does not name its source",
+      text: profile([{ ...successor({ omml: "new" }), id: "nary-1-other-v1" }]),
+      message: /ID must name its source and profile/,
+    },
+    {
+      label: "a successor naming a payload the pin does not hold",
+      text: profile([successor({ omml: "new" }, { ...SOURCE, path: "corpus/mathml/other.yaml" })]),
+      message: /holds no payload/,
+    },
+    {
+      label: "a successor whose source checksum differs",
+      text: profile([successor({ omml: "new" }, { ...SOURCE, sha256: "0".repeat(64) })]),
+      message: /source checksum differs/,
+    },
+    {
+      label: "a frozen payload whose bytes moved away from the profile's source",
+      text: profile([successor({ omml: "new" })]),
+      message: /source checksum differs/,
+      payloadSha: sha256("moved"),
+    },
+    {
+      label: "a successor whose frozen row is absent",
+      text: profile([successor({ omml: "new" }, { ...SOURCE, id: "nary-2" })]),
+      message: /expected exactly one frozen source row/,
+    },
+    {
+      label: "a successor whose frozen row is duplicated",
+      text: profile([successor({ omml: "new" })]),
+      message: /expected exactly one frozen source row/,
+      rows: [...ROWS, ...ROWS],
+    },
+    {
+      label: "a successor naming a target the row does not carry",
+      text: profile([successor({ html: "new" })]),
+      message: /does not carry as an output/,
+    },
+    {
+      label: "a refusal turned back into an output",
+      text: profile([successor({ html: "new" })]),
+      message: /does not carry as an output/,
+      rows: [row("nary-1", { omml: "old" }, { html: "parse_error" })],
+    },
+    {
+      label: "a successor that does not change the expectation",
+      text: profile([successor({ omml: "<m:oMathPara>old</m:oMathPara>" })]),
+      message: /must change the named expectation/,
+    },
+    {
+      label: "a value in no known spelling",
+      text: profile([successor({ omml: { output: "a", error: { category: "parse_error" } } })]),
+      message: /cannot change an outcome's representation/,
+    },
+    {
+      label: "a refusal with a category this reader does not know",
+      text: profile([successor({ omml: { error: { category: "other" } } })]),
+      message: /error.category is "other"/,
+    },
+    {
+      label: "a duplicate successor id",
+      text: profile([successor({ omml: "a" }), successor({ omml: "b" })]),
+      message: /duplicate facade successor/,
+    },
+    {
+      label: "an entry that is neither kind",
+      text: profile([{ id: "nary-1-writer-probe-v1", source: SOURCE }]),
+      message: /neither an output nor a renderer successor/,
+    },
+  ];
+
+  it.each(refusals)("refuses $label", ({ text, message, rows = ROWS, payloadSha }) => {
+    expect(() => select(text, rows, payloadSha)).toThrow(message);
+  });
+
+  it("refuses a row superseded by two selected profiles", () => {
+    const second = successor({ omml: "b" }, SOURCE, "writer-probe-2-v1");
+    expect(() =>
+      selectFacadeSuccessors(
+        corpus(ROWS),
+        pins(profile([successor({ omml: "a" })]), profile([second], "writer-probe-2-v1")),
+      ),
+    ).toThrow(/superseded by two selected profiles/);
+  });
+
+  it("selects nothing when the pin names no profile", () => {
+    const selection = selectFacadeSuccessors(corpus(ROWS), {
+      schema: PINS_SCHEMA,
+      testsuiteCommit: "0".repeat(40),
+      profiles: [],
+    });
+    expect(selection.byFrozenId.size).toBe(0);
+    expect(selection.profiles).toStrictEqual([]);
+  });
+});
+
+describe("a renderer successor", () => {
+  it("is counted, never applied", () => {
+    const selection = select(
+      profile([
+        {
+          id: `renderer-mathml-1-${NAME}`,
+          source: {
+            path: "fixtures/renderer-expectations.yaml",
+            id: "renderer-mathml-1",
+            sha256: "0".repeat(64),
+          },
+          // biome-ignore lint/style/useNamingConvention: the profile's wire names
+          renderer_assertions: [{ assertion_line: 10, expected: "<m:r/>" }],
+        },
+      ]),
+      [],
+    );
+    expect(selection.byFrozenId.size).toBe(0);
+    expect(selection.rendererRows).toStrictEqual([`renderer-mathml-1-${NAME}`]);
+  });
+
+  it("refuses one naming another file", () => {
+    expect(() =>
+      select(
+        profile([
+          {
+            id: `r-1-${NAME}`,
+            source: { path: "fixtures/other.yaml", id: "r-1", sha256: "0".repeat(64) },
+            // biome-ignore lint/style/useNamingConvention: the profile's wire name
+            renderer_assertions: [],
+          },
+        ]),
+        [],
+      ),
+    ).toThrow(/renderer successor must reference renderer fixtures/);
+  });
+});

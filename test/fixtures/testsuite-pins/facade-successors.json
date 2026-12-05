@@ -1,0 +1,13 @@
+{
+  "schema": "plurimath.ts-facade-successor-pins/1",
+  "testsuite_commit": "df529c71b01afb7e09967e2d80d5d04ca789bcf2",
+  "note": "The facade successor profiles this port selects, by name: a gem output change is recorded in plurimath-testsuite as a profile under contracts/facade, and nothing is selected implicitly (plurimath-testsuite docs/facade-successors.adoc). Each profile is a byte-identical copy of the testsuite's file at testsuite_commit, which this port's corpus pin predates; every source the profile names is checked against the pinned corpus bytes. JSON, not YAML: scripts/check-testsuite-pins.rb reads every *.yml beside this file as a stage pin.",
+  "profiles": [
+    {
+      "name": "writer-omml-conformance-v1",
+      "path": "test/fixtures/testsuite-pins/facade/writer-omml-conformance-v1.json",
+      "sha256": "153a6a5c262dfb259f2dcb16824001bb52c2891a877f54a7b45a277f7b912402",
+      "change": "plurimath 0.12.7: the OMML writers follow ECMA-376 (an absolute value's CT_DPr sequence and ctrlPr, the groupChrPr spelling, a prescript's sPre order, the n-ary ST_OnOff values, a text or literal written as a run)"
+    }
+  ]
+}

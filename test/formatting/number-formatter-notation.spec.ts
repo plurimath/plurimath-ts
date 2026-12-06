@@ -74,6 +74,8 @@ const MEASURED: ReadonlyArray<readonly [string, StandardFormatterOptions, string
   ["1.5e-7", { options: { notation: "e" } }, "1.5e-7"],
   ["12e5", { options: { notation: "e", exponentSign: "plus" } }, "1.2e+6"],
   ["0.5", { options: { notation: "e", exponentSign: "plus" } }, "5e-1"],
+  ["5", { options: { notation: "e", exponentSign: "plus" } }, "5e+0"],
+  ["9.999", { options: { notation: "e", digitCount: 2, exponentSign: "plus" } }, "10e+0"],
   [
     "1234567.891234",
     { options: { notation: "e", group: " ", fractionGroup: "_", fractionGroupDigits: 2 } },
@@ -138,6 +140,12 @@ const MEASURED: ReadonlyArray<readonly [string, StandardFormatterOptions, string
   ["1.5e-7", { options: { notation: "scientific" } }, "1.5 x 10^-7"],
   ["12e5", { options: { notation: "scientific", exponentSign: "plus" } }, "1.2 x 10^+6"],
   ["0.5", { options: { notation: "scientific", exponentSign: "plus" } }, "5 x 10^-1"],
+  ["5", { options: { notation: "scientific", exponentSign: "plus" } }, "5 x 10^+0"],
+  [
+    "9.999",
+    { options: { notation: "scientific", digitCount: 2, exponentSign: "plus" } },
+    "10 x 10^+0",
+  ],
   [
     "1234567.891234",
     { options: { notation: "scientific", group: " ", fractionGroup: "_", fractionGroupDigits: 2 } },
@@ -216,6 +224,12 @@ const MEASURED: ReadonlyArray<readonly [string, StandardFormatterOptions, string
   ["1.5e-7", { options: { notation: "engineering" } }, "150 x 10^-9"],
   ["12e5", { options: { notation: "engineering", exponentSign: "plus" } }, "1.2 x 10^+6"],
   ["0.5", { options: { notation: "engineering", exponentSign: "plus" } }, "500 x 10^-3"],
+  ["5", { options: { notation: "engineering", exponentSign: "plus" } }, "5 x 10^+0"],
+  [
+    "9.999",
+    { options: { notation: "engineering", digitCount: 2, exponentSign: "plus" } },
+    "10 x 10^+0",
+  ],
   [
     "1234567.891234",
     {
@@ -269,10 +283,13 @@ const MEASURED: ReadonlyArray<readonly [string, StandardFormatterOptions, string
 
 describe("notation, measured on the oracle", () => {
   it("has more than 60 rows, each notation appearing in equal number", () => {
-    // 144 is the count of rows generated, three notations at 48 each.
-    expect(MEASURED).toHaveLength(144);
+    // 150 is the count of rows generated, three notations at 50 each: the 48
+    // measured at 00c52783 plus, per notation, the two plurimath#678 rows
+    // (a zero exponent under `exponentSign: "plus"`, and a carry into one)
+    // measured on the fix.
+    expect(MEASURED).toHaveLength(150);
     for (const notation of ["e", "scientific", "engineering"]) {
-      expect(MEASURED.filter((row) => row[1].options?.notation === notation)).toHaveLength(48);
+      expect(MEASURED.filter((row) => row[1].options?.notation === notation)).toHaveLength(50);
     }
   });
 
@@ -321,11 +338,13 @@ const LAYOUT: ReadonlyArray<
     '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" displaystyle="true">\n  <mn>1.234\'5&3</mn>\n</math>\n',
     "1.234'5&3",
   ],
+  // Re-measured for plurimath#678: 0.11.6 answered `<mn>0</mn>` and "5 x 10^0"
+  // here — `exponentSign: "plus"` signs the zero exponent since the fix.
   [
     "5",
     { notation: "engineering", exponentSign: "plus" },
-    '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" displaystyle="true">\n  <mrow>\n    <mn>5</mn>\n    <mo>x</mo>\n    <msup>\n      <mn>10</mn>\n      <mn>0</mn>\n    </msup>\n  </mrow>\n</math>\n',
-    "5 x 10^0",
+    '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" displaystyle="true">\n  <mrow>\n    <mn>5</mn>\n    <mo>x</mo>\n    <msup>\n      <mn>10</mn>\n      <mn>+0</mn>\n    </msup>\n  </mrow>\n</math>\n',
+    "5 x 10^+0",
   ],
 ];
 

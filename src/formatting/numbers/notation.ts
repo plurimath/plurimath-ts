@@ -57,9 +57,12 @@ export function isFormattedNotation(
   return "style" in result;
 }
 
-/** `FormattedNotation#formatted_exponent` — `"0"` for zero, a `+` on a positive one under `exponent_sign: plus`. */
+/**
+ * `FormattedNotation#formatted_exponent` — under `exponent_sign: plus` a `+`
+ * on every exponent that is not negative, the zero one included, as a zero
+ * coefficient is under `number_sign: plus` (plurimath#678).
+ */
 export function formattedExponent(notation: FormattedNotation): string {
-  if (notation.exponent === 0) return "0";
   const prefix = notation.exponentSign === "plus" ? "+" : "";
   return notation.exponent < 0 ? `-${-notation.exponent}` : `${prefix}${notation.exponent}`;
 }

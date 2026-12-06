@@ -166,7 +166,7 @@ describe("the number-formatter export, replayed", () => {
   });
 
   it("replays every case as the Ruby oracle answers it", () => {
-    expect(EXPORT.cases).toHaveLength(42);
+    expect(EXPORT.cases).toHaveLength(45);
     const refusals = EXPORT.cases.filter((kase) => kase.error !== undefined);
     expect(refusals).toHaveLength(4);
     for (const kase of EXPORT.cases) {

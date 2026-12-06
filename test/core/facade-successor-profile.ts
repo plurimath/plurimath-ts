@@ -30,6 +30,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { YamlValue } from "./corpus-yaml";
 
 /** Resolved from this file, so nothing here depends on the working directory. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -83,6 +84,12 @@ export interface CorpusSuccessor {
   readonly expected: ReadonlyMap<string, string>;
   /** The frozen row's refusals with the targets turned into refusals added. */
   readonly refusals: ReadonlyMap<string, string>;
+  /**
+   * The row's model after a reader change, when the profile carries one: the
+   * fence a reader builds differently is a different tree, and the writers
+   * change with it.
+   */
+  readonly model?: YamlValue;
 }
 
 /** What the selected profiles change in the pinned corpus. */
@@ -290,7 +297,13 @@ export function applyReplacements(
       expected.delete(target);
     }
   }
-  return { id: `${source.id}-${profile}`, profile, expected, refusals };
+  return {
+    id: `${source.id}-${profile}`,
+    profile,
+    expected,
+    refusals,
+    ...("model" in entry ? { model: entry.model as YamlValue } : {}),
+  };
 }
 
 export interface SuccessorVisit {

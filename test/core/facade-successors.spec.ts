@@ -128,11 +128,14 @@ function select(text: string, rows = ROWS, payloadSha?: string): FacadeSelection
 }
 
 describe("the facade successor pin", () => {
-  it("names writer-omml-conformance-v1, taken at the commit that published it", () => {
+  it("names the selected profiles, taken at the commit the pin records", () => {
     const pin = readFacadeSuccessorPins();
     expect(pin.schema).toBe(PINS_SCHEMA);
-    expect(pin.profiles.map((entry) => entry.name)).toStrictEqual(["writer-omml-conformance-v1"]);
-    expect(pin.testsuiteCommit).toBe("df529c71b01afb7e09967e2d80d5d04ca789bcf2");
+    expect(pin.profiles.map((entry) => entry.name)).toStrictEqual([
+      "writer-omml-conformance-v1",
+      "writer-escaped-brace-v2",
+    ]);
+    expect(pin.testsuiteCommit).toBe("6372368cdae68280b3d7a35ab77163049de30b90");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }
@@ -157,37 +160,62 @@ describe("the facade successor pin", () => {
   });
 });
 
-describe("the selected profile, against the pinned corpus", () => {
+describe("the selected profiles, against the pinned corpus", () => {
   const selection = selectFacadeSuccessors(loadPinnedCorpus());
 
-  it("supersedes 61 corpus rows and names 80 renderer rows it does not replay", () => {
-    expect(selection.profiles).toStrictEqual(["writer-omml-conformance-v1"]);
-    expect(selection.byFrozenId.size).toBe(61);
+  it("supersede 62 corpus rows and name 80 renderer rows they do not replay", () => {
+    expect(selection.profiles).toStrictEqual([
+      "writer-omml-conformance-v1",
+      "writer-escaped-brace-v2",
+    ]);
+    expect(selection.byFrozenId.size).toBe(62);
     expect(selection.rendererRows).toHaveLength(80);
   });
 
-  it("changes the omml expectation alone, under an id that names the frozen row", () => {
+  it("change only the named targets, under an id that names the frozen row", () => {
     // The frozen rows, before any successor: `loadPinnedCorpus()`, not
     // `readCorpusCases()`, which carries the successors this test is about.
     const frozen = new Map<string, PinnedCase>(
       loadPinnedCorpus().cases.map((entry) => [entry.id, entry] as const),
     );
+    // What each profile measured: the conformance profile changes `omml` alone,
+    // the escaped brace profile every target the LaTeX escape reached but LaTeX.
+    const five = ["asciimath", "html", "mathml", "omml", "unicodemath"];
     for (const [id, successor] of selection.byFrozenId) {
       const entry = frozen.get(id);
       if (entry === undefined) throw new Error(`${id}: not a frozen row`);
-      expect(successor.id).toBe(`${id}-writer-omml-conformance-v1`);
+      const escaped = id === "latex-fence-curly-escaped";
+      expect(successor.id).toBe(
+        `${id}-${escaped ? "writer-escaped-brace-v2" : "writer-omml-conformance-v1"}`,
+      );
       expect([...successor.expected.keys()].sort()).toStrictEqual(
         [...entry.expected.keys()].sort(),
       );
       expect([...successor.refusals.keys()].sort()).toStrictEqual(
         [...entry.refusals.keys()].sort(),
       );
-      for (const target of successor.expected.keys()) {
-        if (target !== "omml") {
-          expect(successor.expected.get(target)).toBe(entry.expected.get(target));
-        }
-      }
-      expect(successor.expected.get("omml")).not.toBe(entry.expected.get("omml"));
+      const changed = [...successor.expected.keys()]
+        .filter((target) => successor.expected.get(target) !== entry.expected.get(target))
+        .sort();
+      expect(changed, id).toStrictEqual(escaped ? five : ["omml"]);
+    }
+  });
+
+  it("carries a reader change's model, and only a reader change's", () => {
+    const brace = selection.byFrozenId.get("latex-fence-curly-escaped");
+    if (brace === undefined) throw new Error("the escaped brace row is not superseded");
+    if (brace.model === undefined) throw new Error("the escaped brace successor carries no model");
+    const fields = brace.model as {
+      fields: { value: { fields: Record<string, { class: string }> }[] };
+    };
+    const fenced = fields.fields.value[0] as {
+      fields: Record<string, { class: string } | undefined>;
+    };
+    if (fenced === undefined) throw new Error("the model holds no fence");
+    expect(fenced.fields.parameter_one?.class).toBe("Math::Symbols::Paren::Lcurly");
+    expect(fenced.fields.parameter_three?.class).toBe("Math::Symbols::Paren::Rcurly");
+    for (const [id, successor] of selection.byFrozenId) {
+      if (id !== "latex-fence-curly-escaped") expect(successor.model).toBeUndefined();
     }
   });
 

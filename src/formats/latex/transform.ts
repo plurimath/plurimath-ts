@@ -484,7 +484,18 @@ function newFontStyle(name: string | undefined, one: unknown, two: unknown): Lat
 function symbolsClass(value: unknown, table = false): unknown {
   if (!(typeof value === "string" || value instanceof Slice)) return value;
   if (table) return latexTableCurlyParen(value);
-  const id = LATEX_SYMBOL_CLASS_INPUT.get(rubyStrip(rubyToS(value)));
+  const text = rubyStrip(rubyToS(value));
+  // plurimath 0.12.8 builds `parens_hash(:latex)` whole, so the gem resolves
+  // `\{` to Paren::Lcurly there, as `\}` always resolved to Paren::Rcurly. The
+  // oracle pinned here (0.11.20) withheld Lcurly from the merged table by a
+  // cache-order accident the gem has since fixed (plurimath#676), so
+  // LATEX_SYMBOL_CLASS_SKIPPED_PARENS still names the token and the lookup
+  // misses; the measured 0.12.8 answer is given here. The generator's
+  // `assert_lcurly_skipped!` refuses to regenerate against an oracle that
+  // builds the table whole, so this rule and that assertion retire together
+  // at the next oracle bump.
+  if (text === "\\{") return newSymbolOfClass(LCURLY_ID);
+  const id = LATEX_SYMBOL_CLASS_INPUT.get(text);
   return id === undefined ? newBareSymbol(value) : newSymbolOfClass(id);
 }
 

@@ -911,8 +911,11 @@ never skipped or absent (activation matrix below).
   `test/core/facade-successors.ts` with the testsuite loader's checks — source
   sha256 against the pinned bytes, one frozen row, only the named targets, an
   output may become a refusal and never the reverse), never as an edit to a
-  corpus row and never implicitly. A divergence the port keeps is pinned on
-  both sides and logged in TODO.plan/deferred.md.
+  corpus row and never implicitly. A reader's change is a profile too, carrying
+  the model it builds beside its expectations (`writer-escaped-brace-v2`, the
+  escaped `\{` read as `Paren::Lcurly`): the corpus reader builds from that
+  model and the replays compare against it. A divergence the port keeps is
+  pinned on both sides and logged in TODO.plan/deferred.md.
 - **Negative parity**: inputs the gem rejects must be rejected here — a
   non-empty rejection corpus (the POC had none).
 - **pegkit conformance suite** (§6.1).

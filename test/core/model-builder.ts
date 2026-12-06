@@ -314,7 +314,8 @@ export interface CorpusCase {
   /**
    * Set when a selected facade successor profile supersedes this row
    * (`test/core/facade-successors.ts`): `expected` and `refusals` are then the
-   * successor's, and `id` stays the frozen row's, so a check keyed by id keeps
+   * successor's, and `model` too when the profile carries one (a reader
+   * change); `id` stays the frozen row's, so a check keyed by id keeps
    * addressing one row. The successor's own id is `successor.id`.
    */
   readonly successor?: CorpusSuccessor;
@@ -337,15 +338,16 @@ export function readCorpusCases(root: string = PINNED_CORPUS_ROOT): readonly Cor
   const cases: CorpusCase[] = [];
   for (const entry of corpus.cases) {
     if (withheld.has(entry.id)) continue;
-    if (!isSerializedNode(entry.model)) {
+    const successor = successors.get(entry.id);
+    const model = successor?.model ?? entry.model;
+    if (!isSerializedNode(model)) {
       throw new Error(`case ${entry.id}: "model" is not a serialized node`);
     }
-    const successor = successors.get(entry.id);
     cases.push({
       id: entry.id,
       input: entry.input,
       inputFormat: entry.inputFormat,
-      model: entry.model,
+      model,
       expected: successor?.expected ?? entry.expected,
       refusals: successor?.refusals ?? entry.refusals,
       ...(successor === undefined ? {} : { successor }),

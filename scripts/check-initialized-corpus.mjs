@@ -204,7 +204,9 @@ for (const [format, generation] of Object.entries(generations)) {
     };
     try {
       const model = parsers[format](row.input);
-      result.modelEqual = isDeepStrictEqual(normalize(model), row.model);
+      // A reader change's successor carries the model the reader builds now.
+      const recorded = facadeSuccessors.byFrozenId.get(row.id)?.model ?? row.model;
+      result.modelEqual = isDeepStrictEqual(normalize(model), recorded);
       for (const [target, observation] of Object.entries(row.expected)) {
         const name = target === "unicodemath" ? "unicode" : target;
         const currentObservation = currentObservationOf(profile.row, target);

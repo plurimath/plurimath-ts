@@ -885,7 +885,7 @@
       "id": "latex-fence-curly-escaped",
       "inputFormat": "latex",
       "input": "\\{a\\}",
-      "expected": "<i>\\{</i>a<i>}</i>"
+      "expected": "<i>{</i>a<i>}</i>"
     },
     {
       "group": "fences",

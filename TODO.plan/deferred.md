@@ -1149,6 +1149,33 @@ tests (`test/generated/latex-render-tables.spec.ts` and the behavioural pins in
 `test/formats/latex/renderer.spec.ts`), independent of the generated data
 they check; a gem bump now re-measures the tables on regeneration.
 
+### LaTeX reader: `\{` is `Paren::Lcurly` by a measured rule until the oracle moves
+
+plurimath 0.12.8 (plurimath#676) reads an escaped LaTeX `\{` as
+`Paren::Lcurly`, as `\}` always resolved to `Paren::Rcurly`, so a fence on
+`\{a\}` opens on the paren class in every writer. The port carries that
+change, but not through its generated table: the generator's oracle is
+pinned at plurimath 0.11.20 (`scripts/ci/oracle/Gemfile.lock`), whose
+`Utility.parens_hash` memoized by lang and not by `skipables`, so the
+grammar's `skipables: ["lcurly"]` call won the `@@parens` cache and the
+transform's table never carried the token. Regenerating against 0.11.20
+therefore still emits `LATEX_SYMBOL_CLASS_SKIPPED_PARENS = ["\\{"]`, and
+`scripts/generate-latex-parser-data.rb` asserts that it does
+(`assert_lcurly_skipped!`, which fixes the grammar's call order first so the
+cache is the one the transform reads).
+
+The 0.12.8 answer is given instead as one rule in `symbolsClass`
+(`src/formats/latex/transform.ts`), measured through the testsuite's
+`writer-escaped-brace-v2` profile: the row's model (`Fenced` on
+`Paren::Lcurly` / `Paren::Rcurly`) and its five writer outputs, and the
+equality pair `latex-fence-curly-escaped|unicode-fence-curly` the reader now
+makes equal.
+
+**Trigger:** the next oracle bump past 0.12.8. Regenerate the tables (the
+token lands in `LATEX_SYMBOL_CLASS_INPUT`, the skipped list empties), flip
+the generator's assertion to the one it briefly had — the gem resolves the
+token to its paren class — and delete the rule; its tests stay as they are.
+
 ### LaTeX: Fenced refuses node-valued paren slots
 
 **Trigger: a gem release that fixes the interpolation, or a corpus case that

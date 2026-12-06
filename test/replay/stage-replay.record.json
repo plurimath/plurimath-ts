@@ -66,11 +66,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 525,
-    "equal": 408,
-    "differing": 9,
+    "equal": 407,
+    "differing": 10,
     "unsupported": 108,
     "kinds": {
-      "facade": [125, 116, 9, 0],
+      "facade": [125, 115, 10, 0],
       "typed-model": [247, 139, 0, 108],
       "raw-tree": [139, 139, 0, 0],
       "rejection": [14, 14, 0, 0]
@@ -191,6 +191,7 @@
       }
     },
     "differingRows": {
+      "latex-fence-curly-escaped": "asciimath bytes differ; mathml bytes differ; unicodemath bytes differ; omml bytes differ; html bytes differ",
       "latex-nary-sum-bounded": "omml bytes differ",
       "latex-nary-sum-of-squares": "omml bytes differ",
       "latex-nary-int-bounded": "omml bytes differ",

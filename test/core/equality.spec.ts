@@ -399,6 +399,15 @@ describe("deep structure", () => {
  *   comparisons:     254541
  *   asymmetric:      0
  *   equal pairs:     81
+ *
+ * The 82nd pair is the gem's answer at 0.12.8 (`d728b05`), measured with
+ * the same probe over the same pinned corpus: `latex-fence-curly-escaped|
+ * unicode-fence-curly`. Until plurimath 0.12.8 the LaTeX reader opened a
+ * fence on an escaped `\{` with a plain symbol carrying the two characters,
+ * so the pair was unequal; the reader builds `Paren::Lcurly` now, as it
+ * always built `Paren::Rcurly` for `\}`, and the two fences meet at one tree.
+ * The port carries that reader change (`formats/latex/transform.ts`), so the
+ * reference carries its answer. Every other pair is unchanged.
  */
 describe("the corpus equality matrix, as the gem reports it", () => {
   const cases = readCorpusCases();
@@ -417,6 +426,7 @@ describe("the corpus equality matrix, as the gem reports it", () => {
     "latex-fence-angle|unicode-fence-angle",
     "latex-fence-ceiling|mathml-tokens-051",
     "latex-fence-ceiling|unicode-fence-ceiling",
+    "latex-fence-curly-escaped|unicode-fence-curly",
     "latex-fence-round|unicode-fence-round",
     "latex-fence-square|unicode-fence-square",
     "latex-frac-simple|omml-fractions-002",
@@ -495,7 +505,7 @@ describe("the corpus equality matrix, as the gem reports it", () => {
   it("has all 714 reachable cases, including native UnitsML", () => {
     expect(nodes).toHaveLength(714);
     // Counts and pair membership come from the hosted Ruby reference above.
-    expect(RubyEqualPairs.size).toBe(81);
+    expect(RubyEqualPairs.size).toBe(82);
   });
 
   it("is reflexive: a rebuilt tree equals its twin", () => {
@@ -525,7 +535,7 @@ describe("the corpus equality matrix, as the gem reports it", () => {
 
   /**
    * What the projection is skipping in each pair, as an assertion rather than
-   * as prose. Measured over these 81 pairs on the pinned corpus, and each of
+   * as prose. Measured over these 82 pairs on the pinned corpus, and each of
    * the three groups is named rather than folded into one loose claim:
    *
    *   - 8 pairs have models that are identical outright, `input_string`
@@ -536,8 +546,9 @@ describe("the corpus equality matrix, as the gem reports it", () => {
    *     needs no notation-specific syntax at all: `(a)`, `[a]`, `1`, `3.14`,
    *     `-42` and `2^10` are the same bytes in LaTeX and UnicodeMath source.
    *     Nothing is being skipped there at all;
-   *   - 72 differ in `input_string` and in nothing else — the field the
-   *     projection drops (including six newly measured OMML pairs);
+   *   - 73 differ in `input_string` and in nothing else — the field the
+   *     projection drops (including six newly measured OMML pairs, and the
+   *     escaped-brace pair the 0.12.8 reader makes equal);
    *   - 1, `font-bold|latex-font-bold`, differs in `input_string` and in one
    *     more field: its `FontStyle::Bold` carries `parameter_two: "bb"` from
    *     `bb(x)` against `"mathbf"` from `\mathbf{x}`, which the projection

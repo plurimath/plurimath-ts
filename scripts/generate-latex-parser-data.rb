@@ -470,36 +470,45 @@ module LatexParserDataGenerator
     missing
   end
 
-  # The escaped left brace resolves to its paren class.
+  # The token `Paren::Lcurly` would contribute, and does not.
   #
-  # Until plurimath 0.12.8, `Utility.parens_hash` memoized into `@@parens`
-  # keyed by lang and not by `skipables`, and the first caller for `:latex` was
-  # the GRAMMAR — `Constants.parenthesis` asked for
-  # `parens_hash(:latex, skipables: ["lcurly"])` while `rule(:lparen)` was being
-  # built — so the transform's `symbols_class` read a parens half WITHOUT
-  # Lcurly, and `\\{` resolved to a bare `Math::Symbols::Symbol` carrying the
-  # text while `\\}` resolved to `Paren::Rcurly`. The gem builds the table whole
-  # now, and a fence on `\\{x\\}` opens on `Paren::Lcurly`. Asserted here so a
-  # table that lost the entry cannot be emitted.
-  LCURLY_TOKEN = "\\{"
+  # `Utility.parens_hash` memoizes into the class variable `@@parens`, keyed by
+  # lang and NOT by `skipables`. The first caller for `:latex` is the GRAMMAR —
+  # `Constants.parenthesis` (`latex/constants.rb:213`) asks for
+  # `parens_hash(:latex, skipables: ["lcurly"])` while `rule(:lparen)` is being
+  # built — so by the time the transform's `symbols_class` reads
+  # `all_symbols_classes(:latex)`, the cached parens half is the one WITHOUT
+  # Lcurly, and `\\{` resolves to a bare `Math::Symbols::Symbol` carrying the
+  # text rather than to `Paren::Lcurly`.
+  #
+  # Measured in a cold process: `Plurimath::Math.parse("\\{x\\}", :latex)` builds
+  # a `Fenced` whose opening paren is `Symbol("\\{")` and whose closing paren is
+  # `Paren::Rcurly`. That asymmetry is the gem's behaviour, and this generator
+  # reproduces the same call order, so the emitted table is the one the
+  # transform actually sees. Asserted rather than left to ordering luck.
+  LCURLY_SKIPPED_TOKEN = "\\{"
 
-  def assert_lcurly_present!(parens, merged)
+  def assert_lcurly_skipped!(parens, merged)
     lcurly = Plurimath::Math::Symbols::Paren::Lcurly
-    unless lcurly::INPUT[:latex].flatten.include?(LCURLY_TOKEN)
+    inputs = lcurly::INPUT[:latex].flatten
+    unless inputs.include?(LCURLY_SKIPPED_TOKEN)
       raise Error, "Paren::Lcurly's latex INPUT no longer includes " \
-                   "#{LCURLY_TOKEN.inspect}; re-measure which token the class claims"
+                   "#{LCURLY_SKIPPED_TOKEN.inspect}; re-measure which token the " \
+                   "`skipables: [\"lcurly\"]` cache actually withholds"
     end
 
-    unless parens[LCURLY_TOKEN] == lcurly
-      raise Error, "parens_hash(:latex) does not carry Lcurly's #{LCURLY_TOKEN.inspect}: " \
-                   "#{parens[LCURLY_TOKEN].inspect}; the gem's LaTeX reader builds the " \
-                   "table whole since 0.12.8"
+    still_present = inputs.select { |input| parens.key?(input) }
+    unless still_present.empty?
+      raise Error, "parens_hash(:latex) still carries Lcurly's #{still_present.inspect}; " \
+                   "the grammar's `skipables: [\"lcurly\"]` call no longer wins the " \
+                   "`@@parens` cache, so this table is not the one the transform reads"
     end
 
-    return if merged[LCURLY_TOKEN] == lcurly
-
-    raise Error, "all_symbols_classes(:latex)[#{LCURLY_TOKEN.inspect}] resolves to " \
-                 "#{merged[LCURLY_TOKEN]}; the gem resolves it to Paren::Lcurly"
+    unless merged[LCURLY_SKIPPED_TOKEN].nil?
+      raise Error, "all_symbols_classes(:latex)[#{LCURLY_SKIPPED_TOKEN.inspect}] resolves " \
+                   "to #{merged[LCURLY_SKIPPED_TOKEN]}; the gem resolves it to a bare " \
+                   "Symbol at transform time"
+    end
   end
 
   # `Utility.all_symbols_classes(:latex)` — `symbols_hash` merged with
@@ -509,10 +518,13 @@ module LatexParserDataGenerator
   # cannot collide and a Map is safe. The parens half is merged LAST and wins
   # its overlaps; the count of overlaps is asserted so a silent change shows up.
   def symbol_class_rows
+    # The grammar side first, exactly as `Latex::Parser#parse` does it: it is
+    # what fixes the `@@parens` cache to the Lcurly-less table.
+    Plurimath::Utility.parens_hash(:latex, skipables: ["lcurly"])
     symbols = Plurimath::Utility.symbols_hash(:latex)
     parens = Plurimath::Utility.parens_hash(:latex)
     merged = Plurimath::Utility.all_symbols_classes(:latex)
-    assert_lcurly_present!(parens, merged)
+    assert_lcurly_skipped!(parens, merged)
     unless merged.length == (symbols.keys | parens.keys).length
       raise Error, "all_symbols_classes(:latex) has #{merged.length} entries but the " \
                    "union of its two halves has #{(symbols.keys | parens.keys).length}"
@@ -533,12 +545,8 @@ module LatexParserDataGenerator
       Plurimath::Utility.parens_hash(:latex).keys).sort
   end
 
-  # No paren token is withheld from the merged table since plurimath 0.12.8;
-  # the list stays so a table that lost one cannot be emitted silently.
   def skipped_paren_tokens
-    tokens = Plurimath::Math::Symbols::Paren::Lcurly::INPUT[:latex].flatten
-    merged = Plurimath::Utility.all_symbols_classes(:latex)
-    (tokens - merged.keys).sort
+    Plurimath::Math::Symbols::Paren::Lcurly::INPUT[:latex].flatten.sort
   end
 
   # `Constants::MATRICES` as ordered pairs: environment -> the OPENING
@@ -1012,12 +1020,14 @@ module LatexParserDataGenerator
         "LATEX_SYMBOL_CLASS_SKIPPED_PARENS", data[:symbol_skipped],
         "The `Paren::Lcurly` tokens `LATEX_SYMBOL_CLASS_INPUT` does NOT carry.\n" \
         "\n" \
-        "Empty since plurimath 0.12.8, which builds `parens_hash(:latex)` whole:\n" \
-        "`\\\\{` resolves to `Paren::Lcurly` there, as `\\\\}` always resolved to\n" \
-        "`Paren::Rcurly`. Before it, `Utility.parens_hash` memoized by lang and\n" \
-        "not by `skipables`, and the grammar's `skipables: [\"lcurly\"]` call won\n" \
-        "the cache, so `\\\\{` fell through to a bare `Math::Symbols::Symbol`\n" \
-        "carrying the two characters.",
+        "`Utility.parens_hash` memoizes into `@@parens` keyed by lang and not by\n" \
+        "`skipables`, and the first caller for `:latex` is the grammar —\n" \
+        "`Constants.parenthesis` asks for `skipables: [\"lcurly\"]` while\n" \
+        "`rule(:lparen)` is being built. So the transform reads a parens half\n" \
+        "with no Lcurly, and these tokens fall through to a bare\n" \
+        "`Math::Symbols::Symbol` carrying the text. Measured in a cold process:\n" \
+        "`\\\\{x\\\\}` builds a `Fenced` opening on `Symbol(\"\\\\{\")` and closing on\n" \
+        "`Paren::Rcurly`.",
       ),
       ts_string_list(
         "LATEX_SYMBOL_CLASS_PAREN_OVERLAP", data[:symbol_overlap],

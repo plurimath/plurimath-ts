@@ -252,9 +252,9 @@
               "fields": {
                 "options": {},
                 "parameter_one": {
-                  "class": "Math::Symbols::Symbol",
+                  "class": "Math::Symbols::Paren::Lcurly",
                   "fields": {
-                    "value": "\\{"
+                    "value": null
                   }
                 },
                 "parameter_three": {
@@ -4291,9 +4291,9 @@
               "fields": {
                 "options": {},
                 "parameter_one": {
-                  "class": "Math::Symbols::Symbol",
+                  "class": "Math::Symbols::Paren::Lcurly",
                   "fields": {
-                    "value": "\\{"
+                    "value": null
                   }
                 },
                 "parameter_three": {
@@ -14501,9 +14501,9 @@
               "fields": {
                 "options": {},
                 "parameter_one": {
-                  "class": "Math::Symbols::Symbol",
+                  "class": "Math::Symbols::Paren::Lcurly",
                   "fields": {
-                    "value": "\\{"
+                    "value": null
                   }
                 },
                 "parameter_three": null,

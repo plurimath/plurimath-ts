@@ -22,32 +22,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  applyNumberFormat,
-  ConfigurationError,
-  type FormatterOptions,
-  type NumberFormatCall,
-  OPTION_VOCABULARY,
-  resolveNumberFormat,
-} from "../../src/formatting/index";
+import { ConfigurationError } from "../../src/formatting/index";
+import { type ExportedCase, resolveCase } from "./number-formatter-replay";
 
 const EXPORT_PATH = join(__dirname, "../fixtures/number-formatter/number-formatter.json");
 const SIDECAR_PATH = join(__dirname, "../fixtures/number-formatter/provenance.json");
-
-interface ExportedCase {
-  readonly id: string;
-  readonly profile: string;
-  readonly locale: string;
-  // biome-ignore lint/style/useNamingConvention: the export's keys are the gem's.
-  readonly localize_number: string | null;
-  readonly symbols: Readonly<Record<string, string | number>>;
-  readonly authority: string | null;
-  readonly format: string | null;
-  readonly inline: Readonly<Record<string, string | number>> | string | null;
-  readonly input: string;
-  readonly expected?: string;
-  readonly error?: { readonly class: string; readonly message: string };
-}
 
 interface ExportDocument {
   readonly schema: string;
@@ -113,47 +92,6 @@ function sortNestedKeys(this: Record<string, unknown>, key: string): unknown {
     );
   }
   return value;
-}
-
-/** `build_formatter` on the export script, per profile. */
-function resolveCase(kase: ExportedCase): string {
-  const call = kase.inline ?? (kase.profile === "number_formatter" ? kase.format : null) ?? {};
-  const callFormat: NumberFormatCall = {
-    format: typeof call === "string" ? call : translateKeys(call),
-  };
-  const formatter: FormatterOptions =
-    kase.profile === "standard"
-      ? {
-          locale: kase.locale,
-          stringFormat: kase.localize_number,
-          options: {
-            ...translateKeys(kase.symbols),
-            ...(kase.authority === null ? {} : { authority: kase.authority }),
-            ...(kase.format === null ? {} : { format: kase.format }),
-          },
-        }
-      : {
-          profile: "base",
-          locale: kase.locale,
-          localizeNumber: kase.localize_number,
-          localizerSymbols: translateKeys(kase.symbols),
-          authority: kase.authority,
-        };
-  const format = resolveNumberFormat(formatter, "asciimath", callFormat);
-  if (format === null) throw new Error(`${kase.id}: the port answered no format at all`);
-  return applyNumberFormat(kase.input, format);
-}
-
-/** The export's keys are the gem's; the port's are its own (`option-vocabulary.ts`). */
-function translateKeys(hash: Readonly<Record<string, string | number>>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(hash).map(([key, value]) => {
-      const name = OPTION_VOCABULARY.get(key);
-      if (name === undefined)
-        throw new Error(`the export key ${JSON.stringify(key)} has no port name`);
-      return [name, value];
-    }),
-  );
 }
 
 describe("the number-formatter export, replayed", () => {

@@ -193,7 +193,15 @@ src/
                      formats numbers) — exposes normalized result types, each
                      renderer keeping a private adapter that turns them into
                      its own output. (a) exists; (b) plus the wider locale
-                     surface are P4 (§9). Imports: nothing internal.
+                     surface are P4 (§9). The locale symbols a number renders
+                     with follow the gem's own law: rhoella first — a caller-
+                     attached `numberFormat` (`numbers/symbol-resolver.ts`'s
+                     `useRhoellaNumberFormat`; the runtime is the caller's to
+                     construct, like the parser stages) — and the generated
+                     CLDR table as the fallback;
+                     `number-formatter-rhoella.spec.ts` holds the two paths to
+                     the same answer for every locale. Imports: nothing
+                     internal.
   evaluation/        evaluate(formula, bindings, options). Imports: core.
   unitsml/           Native leaf service (approved 2026-10-14, §5):
                      conversion (unit text → FormulaNode) and

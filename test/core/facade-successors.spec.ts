@@ -3,9 +3,10 @@
  * argued from the code.
  *
  * Two fixtures are used. The **real** pin is read against the real pinned
- * corpus: its 61 corpus successors must each replace the `omml` expectation of
- * one frozen row and nothing else, and `readCorpusCases()` must carry exactly
- * those. The negatives are **synthetic**: a one-row corpus and a profile
+ * corpus: its 97 corpus successors must each replace only the targets its
+ * profile measured (`omml` for the conformance rows, `asciimath` and `latex`
+ * for the text entities rows, five targets for the escaped brace), and
+ * `readCorpusCases()` must carry exactly those. The negatives are **synthetic**: a one-row corpus and a profile
  * written from scratch into a scratch directory, each damaged in one way, so
  * every refusal is exercised on a fixture that is valid for every other
  * reason. A negative test whose fixture was broken for some other reason
@@ -132,10 +133,11 @@ describe("the facade successor pin", () => {
     const pin = readFacadeSuccessorPins();
     expect(pin.schema).toBe(PINS_SCHEMA);
     expect(pin.profiles.map((entry) => entry.name)).toStrictEqual([
-      "writer-omml-conformance-v1",
+      "writer-omml-conformance-v2",
       "writer-escaped-brace-v2",
+      "writer-text-entities-v1",
     ]);
-    expect(pin.testsuiteCommit).toBe("6372368cdae68280b3d7a35ab77163049de30b90");
+    expect(pin.testsuiteCommit).toBe("f3a88fd79be8b3dc33c3fd0cec8d25c653f1cc89");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }
@@ -163,13 +165,17 @@ describe("the facade successor pin", () => {
 describe("the selected profiles, against the pinned corpus", () => {
   const selection = selectFacadeSuccessors(loadPinnedCorpus());
 
-  it("supersede 62 corpus rows and name 80 renderer rows they do not replay", () => {
+  it("supersede 97 corpus rows and name 87 renderer rows and one observation they do not replay", () => {
     expect(selection.profiles).toStrictEqual([
-      "writer-omml-conformance-v1",
+      "writer-omml-conformance-v2",
       "writer-escaped-brace-v2",
+      "writer-text-entities-v1",
     ]);
-    expect(selection.byFrozenId.size).toBe(62);
-    expect(selection.rendererRows).toHaveLength(80);
+    expect(selection.byFrozenId.size).toBe(97);
+    expect(selection.rendererRows).toHaveLength(87);
+    expect(selection.observationRows).toStrictEqual([
+      "mathml-authored-parser-115-writer-text-entities-v1",
+    ]);
   });
 
   it("change only the named targets, under an id that names the frozen row", () => {
@@ -178,16 +184,20 @@ describe("the selected profiles, against the pinned corpus", () => {
     const frozen = new Map<string, PinnedCase>(
       loadPinnedCorpus().cases.map((entry) => [entry.id, entry] as const),
     );
-    // What each profile measured: the conformance profile changes `omml` alone,
-    // the escaped brace profile every target the LaTeX escape reached but LaTeX.
+    // What each profile measured: the conformance profile changes `omml`
+    // alone in 57 rows and, in the four the text entities change also
+    // reached, `asciimath` and `latex` beside it; the text entities profile
+    // changes those two in 35 rows; the escaped brace profile every target
+    // the LaTeX escape reached but LaTeX.
     const five = ["asciimath", "html", "mathml", "omml", "unicodemath"];
+    const text = ["asciimath", "latex"];
+    const widened = ["asciimath", "latex", "omml"];
+    const tally = { conformance: 0, widened: 0, text: 0, escaped: 0 };
     for (const [id, successor] of selection.byFrozenId) {
       const entry = frozen.get(id);
       if (entry === undefined) throw new Error(`${id}: not a frozen row`);
       const escaped = id === "latex-fence-curly-escaped";
-      expect(successor.id).toBe(
-        `${id}-${escaped ? "writer-escaped-brace-v2" : "writer-omml-conformance-v1"}`,
-      );
+      expect(successor.id).toBe(`${id}-${escaped ? "writer-escaped-brace-v2" : successor.profile}`);
       expect([...successor.expected.keys()].sort()).toStrictEqual(
         [...entry.expected.keys()].sort(),
       );
@@ -197,8 +207,21 @@ describe("the selected profiles, against the pinned corpus", () => {
       const changed = [...successor.expected.keys()]
         .filter((target) => successor.expected.get(target) !== entry.expected.get(target))
         .sort();
-      expect(changed, id).toStrictEqual(escaped ? five : ["omml"]);
+      if (escaped) {
+        expect(changed, id).toStrictEqual(five);
+        tally.escaped += 1;
+      } else if (successor.profile === "writer-text-entities-v1") {
+        expect(changed, id).toStrictEqual(text);
+        tally.text += 1;
+      } else if (changed.includes("latex")) {
+        expect(changed, id).toStrictEqual(widened);
+        tally.widened += 1;
+      } else {
+        expect(changed, id).toStrictEqual(["omml"]);
+        tally.conformance += 1;
+      }
     }
+    expect(tally).toStrictEqual({ conformance: 57, widened: 4, text: 35, escaped: 1 });
   });
 
   it("carries a reader change's model, and only a reader change's", () => {
@@ -348,7 +371,7 @@ describe("a written profile", () => {
     {
       label: "an entry that is neither kind",
       text: profile([{ id: "nary-1-writer-probe-v1", source: SOURCE }]),
-      message: /neither an output nor a renderer successor/,
+      message: /neither an output, a renderer nor a render observation successor/,
     },
   ];
 
@@ -433,5 +456,51 @@ describe("a renderer successor", () => {
         [],
       ),
     ).toThrow(/renderer successor must reference renderer fixtures/);
+  });
+});
+
+describe("a render observation", () => {
+  const parser = {
+    path: "fixtures/xml-parser-expectations.yaml",
+    id: "mathml-authored-parser-1",
+    sha256: "0".repeat(64),
+  };
+
+  it("is counted by name, never applied", () => {
+    const selection = select(
+      profile([
+        {
+          id: `mathml-authored-parser-1-${NAME}`,
+          source: parser,
+          // biome-ignore lint/style/useNamingConvention: the profile's wire names
+          render_observation: {
+            // biome-ignore lint/style/useNamingConvention: the profile's wire names
+            parse_id: "mathml-authored-parser-1",
+            method: "latex",
+            expected: "\\text{a b}",
+          },
+        },
+      ]),
+      [],
+    );
+    expect(selection.byFrozenId.size).toBe(0);
+    expect(selection.rendererRows).toStrictEqual([]);
+    expect(selection.observationRows).toStrictEqual([`mathml-authored-parser-1-${NAME}`]);
+  });
+
+  it("refuses one naming another file", () => {
+    expect(() =>
+      select(
+        profile([
+          {
+            id: `mathml-authored-parser-1-${NAME}`,
+            source: { ...parser, path: "fixtures/other.yaml" },
+            // biome-ignore lint/style/useNamingConvention: the profile's wire name
+            render_observation: {},
+          },
+        ]),
+        [],
+      ),
+    ).toThrow(/render observation must reference a parser fixture/);
   });
 });

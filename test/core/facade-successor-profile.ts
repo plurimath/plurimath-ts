@@ -23,7 +23,8 @@
  *   - a successor naming a target the frozen row does not carry, one that
  *     does not change the expectation, or one that turns a refusal into an
  *     output (an output may become a refusal, never the reverse);
- *   - a renderer successor that does not name `fixtures/renderer-expectations.yaml`.
+ *   - a renderer successor that does not name `fixtures/renderer-expectations.yaml`;
+ *   - a render observation that does not name a parser fixture.
  */
 
 import { createHash } from "node:crypto";
@@ -59,6 +60,11 @@ export const REFUSAL_CATEGORIES: readonly string[] = ["parse_error"];
 
 const CORPUS_PREFIX = "corpus/";
 const RENDERER_FIXTURE = "fixtures/renderer-expectations.yaml";
+/** The parser fixtures a render observation names, by the suffix of their path. */
+const PARSER_FIXTURE_SUFFIXES = [
+  "fixtures/parser-expectations.yaml",
+  "fixtures/xml-parser-expectations.yaml",
+];
 
 /** A profile the pin selects, by name, file and the file's sha256. */
 export interface FacadeProfilePin {
@@ -99,6 +105,8 @@ export interface FacadeSelection {
   readonly byFrozenId: ReadonlyMap<string, CorpusSuccessor>;
   /** The renderer rows the profiles supersede: named, never applied here. */
   readonly rendererRows: readonly string[];
+  /** The parser fixture render observations the profiles carry: named, never applied here. */
+  readonly observationRows: readonly string[];
 }
 
 /** A raw corpus row as a payload document carries it (`expected` in either schema). */
@@ -314,15 +322,25 @@ export interface SuccessorVisit {
 }
 
 /**
+ * What the selected profiles name outside the corpus: rows this reader never
+ * applies, by kind.
+ */
+export interface NamedRows {
+  readonly rendererRows: readonly string[];
+  readonly observationRows: readonly string[];
+}
+
+/**
  * Loads every selected profile and checks what does not depend on the rows:
  * the copy's digest, the schema and name, the id naming, duplicates, and
- * whether a successor is a corpus or a renderer one.
+ * whether a successor is a corpus, a renderer or a render observation one.
  */
 export function eachSelectedSuccessor(
   pins: FacadeSuccessorPins,
   corpusSuccessor: (visit: SuccessorVisit) => void,
-): readonly string[] {
+): NamedRows {
   const rendererRows: string[] = [];
+  const observationRows: string[] = [];
   const superseded = new Set<string>();
   for (const pin of pins.profiles) {
     // The pin reader admits repository-relative paths only; an absolute one
@@ -380,12 +398,21 @@ export function eachSelectedSuccessor(
           );
         }
         rendererRows.push(id);
+      } else if ("render_observation" in entry) {
+        if (!PARSER_FIXTURE_SUFFIXES.some((suffix) => source.path.endsWith(suffix))) {
+          throw new FacadeSuccessorError(
+            `render observation must reference a parser fixture (${where})`,
+          );
+        }
+        observationRows.push(id);
       } else {
-        throw new FacadeSuccessorError(`${where} is neither an output nor a renderer successor`);
+        throw new FacadeSuccessorError(
+          `${where} is neither an output, a renderer nor a render observation successor`,
+        );
       }
     });
   }
-  return rendererRows;
+  return { rendererRows, observationRows };
 }
 
 /** Refuses a successor whose source is not a `corpus/` payload the caller holds. */
@@ -410,42 +437,46 @@ export function selectFacadeSuccessorsForPayloads(
 ): FacadeSelection {
   const byPath = new Map(payloads.map((payload) => [payload.path, payload] as const));
   const byFrozenId = new Map<string, CorpusSuccessor>();
-  const rendererRows = eachSelectedSuccessor(pins, ({ entry, source, profile, where }) => {
-    const payloadPath = source.path.slice(CORPUS_PREFIX.length);
-    const payload = byPath.get(payloadPath);
-    checkSourcePayload(source, payload?.sha256, where);
-    if (payload?.sha256 !== source.sha256) {
-      throw new FacadeSuccessorError(`source checksum differs: ${source.path} (${where})`);
-    }
-    const matches = payload.rows.filter((frozen) => frozen.id === source.id);
-    const frozen = matches[0];
-    if (matches.length !== 1 || frozen === undefined) {
-      throw new FacadeSuccessorError(
-        `expected exactly one frozen source row: ${source.path}#${source.id} (${where})`,
+  const { rendererRows, observationRows } = eachSelectedSuccessor(
+    pins,
+    ({ entry, source, profile, where }) => {
+      const payloadPath = source.path.slice(CORPUS_PREFIX.length);
+      const payload = byPath.get(payloadPath);
+      checkSourcePayload(source, payload?.sha256, where);
+      if (payload?.sha256 !== source.sha256) {
+        throw new FacadeSuccessorError(`source checksum differs: ${source.path} (${where})`);
+      }
+      const matches = payload.rows.filter((frozen) => frozen.id === source.id);
+      const frozen = matches[0];
+      if (matches.length !== 1 || frozen === undefined) {
+        throw new FacadeSuccessorError(
+          `expected exactly one frozen source row: ${source.path}#${source.id} (${where})`,
+        );
+      }
+      byFrozenId.set(
+        source.id,
+        applyReplacements(
+          (target) => {
+            const outcome = frozen.expected?.[target];
+            if (outcome === undefined) return undefined;
+            const value = replacement(outcome, `${frozen.id}: ${target}`);
+            return value.kind === "output"
+              ? { kind: "output", bytes: value.bytes }
+              : { kind: "refusal", category: value.category };
+          },
+          Object.keys(frozen.expected ?? {}),
+          entry,
+          source,
+          profile,
+          where,
+        ),
       );
-    }
-    byFrozenId.set(
-      source.id,
-      applyReplacements(
-        (target) => {
-          const outcome = frozen.expected?.[target];
-          if (outcome === undefined) return undefined;
-          const value = replacement(outcome, `${frozen.id}: ${target}`);
-          return value.kind === "output"
-            ? { kind: "output", bytes: value.bytes }
-            : { kind: "refusal", category: value.category };
-        },
-        Object.keys(frozen.expected ?? {}),
-        entry,
-        source,
-        profile,
-        where,
-      ),
-    );
-  });
+    },
+  );
   return {
     profiles: pins.profiles.map((pin) => pin.name),
     byFrozenId,
     rendererRows,
+    observationRows,
   };
 }

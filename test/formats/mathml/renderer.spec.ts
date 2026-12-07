@@ -542,17 +542,24 @@ describe("degenerate-slot guards, each measured (probe files in the PR record)",
 
   it("color: the attribute value is entity-decoded like every engine write (probe color-entity)", () => {
     // Parse-reachable: quoted text carries literal entity bytes into the
-    // first slot — Text#to_asciimath emits them, mathml_options strips the
-    // quotes, and the engine wrapper's write decodes them. Oracle bytes:
-    // mathcolor="∑" (U+2211, e2 88 91), NOT the raw "&#x2211;".
+    // first slot — Text#to_asciimath decodes them (plurimath#683),
+    // mathml_options strips the quotes, and the engine wrapper's write
+    // decodes what is left. Oracle bytes: mathcolor="∑" (U+2211, e2 88 91),
+    // NOT the raw "&#x2211;".
     expect(toMathml(parseAsciimath('color("&#x2211;")(x)'))).toBe(
       math('    <mrow mathcolor="∑">\n      <mi>x</mi>\n    </mrow>'),
     );
-    // The strip runs BEFORE the decode, as in the gem (mathml_options gsubs
-    // the hash value, update_attrs decodes at write time): a space ENTITY
-    // survives the whitespace strip and decodes into a literal space —
-    // oracle: mathcolor=" a". Decode-then-strip would emit "a".
+    // Text#to_asciimath decodes BEFORE mathml_options strips whitespace, so a
+    // space entity is a literal space by then and is stripped — oracle:
+    // mathcolor="a".
     expect(toMathml(parseAsciimath('color("&#x20;a")(x)'))).toBe(
+      math('    <mrow mathcolor="a">\n      <mi>x</mi>\n    </mrow>'),
+    );
+    // The write-time decode is still its own step: a reference that survives
+    // the first decode as a reference (`&amp;#x20;`) passes the whitespace
+    // strip undecoded and becomes a literal space at write — oracle:
+    // mathcolor=" a".
+    expect(toMathml(parseAsciimath('color("&amp;#x20;a")(x)'))).toBe(
       math('    <mrow mathcolor=" a">\n      <mi>x</mi>\n    </mrow>'),
     );
     // The mathbackground key takes the same decoded path (probed hand-built:

@@ -28,6 +28,7 @@
 
 import type { MathNode, NodeParameter } from "../../core/index";
 import { RenderError } from "../../core/index";
+import { htmlEntityToUnicode } from "../../core/nodes";
 import {
   describeSlot,
   FORMAT,
@@ -92,8 +93,11 @@ function colorAsciimath(value: NodeParameter | undefined, kind: string, topLevel
     case "symbol": {
       const symbol = value as MathNode & { readonly id?: string; readonly value?: unknown };
       if (symbol.id === undefined || symbol.id === "Symbol" || symbol.id === "Paren") {
-        // `Symbols::Symbol#to_asciimath`: `value.nil? ? "" : value`.
-        return interpolatedValue(symbol.value, kind, "color.parameterOne symbol value");
+        // `Symbols::Symbol#to_asciimath`: `value.nil? ? "" : value`, the
+        // value's entity references decoded (plurimath#683).
+        return htmlEntityToUnicode(
+          interpolatedValue(symbol.value, kind, "color.parameterOne symbol value"),
+        );
       }
       const literal = MATHML_COLOR_SYMBOL_LITERALS.get(symbol.id);
       if (literal === undefined) {
@@ -130,8 +134,8 @@ function colorAsciimath(value: NodeParameter | undefined, kind: string, topLevel
           kind,
         );
       }
-      // `Text#to_asciimath`: quoted, `unicode[:x]` tokens unwrapped.
-      return `"${text.replace(/unicode\[:(\w+)\]/g, "$1")}"`;
+      // `Text#to_asciimath`: quoted, `unicode[:x]` tokens unwrapped, entities decoded.
+      return `"${htmlEntityToUnicode(text.replace(/unicode\[:(\w+)\]/g, "$1"))}"`;
     }
     default:
       throw new RenderError(

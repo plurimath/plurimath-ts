@@ -115,7 +115,9 @@ describe("run", () => {
     const { io, out } = fakeIo({ stdin: "a\n\n" });
     const args = ["convert", "--from", "html", "--to", "asciimath"];
     expect(await run(args, io)).toBe(EXIT_OK);
-    expect(out.join("")).toContain("&#xa;");
+    // The earlier newline reaches the output as the character the AsciiMath
+    // writer now decodes `&#xa;` to (plurimath#683); oracle: `"a" \n \n`.
+    expect(out.join("")).toContain('"a" \n');
   });
 
   it("exits 2 with a usage error for a bad argument combination, and does not touch I/O", async () => {

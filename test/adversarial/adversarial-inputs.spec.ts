@@ -502,8 +502,10 @@ describe("whitespace-only input fails at render, with a typed error", () => {
  * parse-time: `<sup` alone parses into an untransformed tuple that every
  * renderer refuses as a bare list (`RenderError`, the same non-model-tree gap
  * `deferred.md` records for the gem itself), and the lone surrogate parses and
- * is refused only by `toUnicodemath`'s encoder, matching how the LaTeX and
- * HTML rows above already behave. Both are the clean `RENDER_ERROR` code. The
+ * is refused by the three text notations' encoders — `toUnicodemath`'s, and,
+ * since plurimath#683 made them decode entity references through the same
+ * decoder, `toAsciimath`'s and `toLatex`'s — matching how the LaTeX and HTML
+ * rows above already behave. Both are the clean `RENDER_ERROR` code. The
  * lone-surrogate row on all three grammars is a DELIBERATE divergence, not a
  * gem measurement: Ruby cannot hold `"x\uD800y"` as a UTF-8 string at all, so
  * there is no gem call any of these rows reproduce — see the row's own
@@ -575,7 +577,7 @@ const GRAMMAR_CASES: ReadonlyArray<GrammarCase> = [
   // Gem: NUL parses. A lone surrogate is not representable in the gem's UTF-8
   // strings — the nearest input, the same three bytes as invalid UTF-8, is a
   // ParseError there — so this row pins the port's own behaviour: it parses,
-  // and only `toUnicodemath` then refuses to encode it.
+  // and the three text notations then refuse to encode it.
   ["latex", "NUL character", "x\u0000y", "parsed"],
   ["latex", "lone surrogate", "x\uD800y", "RENDER_ERROR"],
 
@@ -654,7 +656,7 @@ const GRAMMAR_CASES: ReadonlyArray<GrammarCase> = [
   // row above). This row instead pins the port's own internal behaviour, for
   // its own sake: it parses (matching how the LaTeX and HTML rows above
   // behave on the same JavaScript string, which CAN hold an unpaired
-  // surrogate), and `toUnicodemath` alone then refuses to encode it. See the
+  // surrogate), and the three text notations then refuse to encode it. See the
   // header comment.
   ["unicodemath", "NUL character", "x\u0000y", "parsed"],
   ["unicodemath", "trailing backslash", "\\", "parsed"],
@@ -714,23 +716,31 @@ describe("20 nested \\left( renders in every format", () => {
   });
 });
 
-describe("a lone surrogate is refused by toUnicodemath alone", () => {
+describe("a lone surrogate is refused by the three text notations alone", () => {
   // The three "lone surrogate" rows above are RENDER_ERROR, which would also
   // hold if any other renderer started refusing. This pins the split the row
   // comments describe, for every renderer: the port's own behaviour, since the
-  // gem cannot receive an unpaired surrogate at all.
+  // gem cannot receive an unpaired surrogate at all. The text notations
+  // refuse because each decodes entity references through the one decoder
+  // (plurimath#683 brought AsciiMath and LaTeX to it), and that decoder
+  // refuses a codepoint UTF-8 cannot hold — the gem's decoder raises
+  // RangeError for the same reference.
+  const textNotations: readonly string[] = ["toAsciimath", "toLatex", "toUnicodemath"];
   describe.each(["latex", "html", "unicodemath"] as const)("parsed from %s", (grammar) => {
     const node = PARSERS[grammar]("x\uD800y");
 
-    it.each(RENDERERS.filter(([name]) => name !== "toUnicodemath"))(
+    it.each(RENDERERS.filter(([name]) => !textNotations.includes(name)))(
       "%s renders it",
       (_name, render) => {
         expect(typeof render(node)).toBe("string");
       },
     );
 
-    it("toUnicodemath refuses it with a typed RenderError", () => {
-      expect(() => toUnicodemath(node)).toThrow(RenderError);
+    it.each(textNotations)("%s refuses it with a typed RenderError", (name) => {
+      const render = RENDERERS.find(([renderer]) => renderer === name)?.[1];
+      if (render === undefined) throw new Error(`${name} is not a renderer`);
+      expect(() => render(node)).toThrow(RenderError);
+      expect(() => render(node)).toThrow(/invalid codepoint 0xD800/);
     });
   });
 });

@@ -14,6 +14,7 @@
  */
 
 import { RenderError } from "../../core/index";
+import { htmlEntityToUnicode } from "../../core/nodes";
 import { NODE_SPECS } from "../../core/normalize";
 import { rubyArrayInspectOrThrow } from "../../core/ruby-semantics";
 import {
@@ -79,7 +80,8 @@ function colorAsciimathValue(value: unknown, at: string, topLevel = false): stri
     case "symbol": {
       const id = value.id ?? classBasename(NODE_SPECS.symbol.rubyClass);
       if (VALUE_RENDERED_SYMBOL_IDS.has(id)) {
-        // `Symbols::Symbol#to_asciimath`: `value.nil? ? "" : value`.
+        // `Symbols::Symbol#to_asciimath`: `value.nil? ? "" : value`, the
+        // value's entity references decoded (plurimath#683).
         if (topLevel && value.value !== null && value.value !== undefined) {
           if (typeof value.value !== "string") {
             throw new RenderError(
@@ -90,9 +92,9 @@ function colorAsciimathValue(value: unknown, at: string, topLevel = false): stri
               "color",
             );
           }
-          return value.value;
+          return htmlEntityToUnicode(value.value);
         }
-        return interpolatedValue(value.value, "color", at);
+        return htmlEntityToUnicode(interpolatedValue(value.value, "color", at));
       }
       const literal = COLOR_ASCIIMATH_SYMBOLS.get(id);
       if (literal !== undefined) return literal;
@@ -128,7 +130,7 @@ function colorAsciimathValue(value: unknown, at: string, topLevel = false): stri
       return interpolatedValue(number, "color", at);
     }
     case "text": {
-      // `Text#to_asciimath`: quoted, `unicode[:name]` unwrapped.
+      // `Text#to_asciimath`: quoted, `unicode[:name]` unwrapped, entities decoded.
       const text = value.parameterOne;
       if (text === null || text === undefined) return '""';
       if (typeof text !== "string") {
@@ -138,7 +140,7 @@ function colorAsciimathValue(value: unknown, at: string, topLevel = false): stri
           "color",
         );
       }
-      return `"${text.replace(/unicode\[:(\w+)\]/g, "$1")}"`;
+      return `"${htmlEntityToUnicode(text.replace(/unicode\[:(\w+)\]/g, "$1"))}"`;
     }
     case "formula":
     case "mrow": {

@@ -1149,6 +1149,36 @@ tests (`test/generated/latex-render-tables.spec.ts` and the behavioural pins in
 `test/formats/latex/renderer.spec.ts`), independent of the generated data
 they check; a gem bump now re-measures the tables on regeneration.
 
+### Number formatting: rhoella answers the locale symbols only when a caller attaches it
+
+`SymbolResolver#locale_symbols` in the gem is `rhoella_locale_symbols ||
+hand_table`, and the gem reaches rhoella by itself (`require "rhoella"`
+inside the resolver; plurimath#649 — Plurimath MUST USE RHOELLA). This port
+has the same law (`numbers/symbol-resolver.ts`): an attached rhoella
+`numberFormat` is the authority and the generated CLDR table the fallback —
+but nothing attaches rhoella by default. The path is proven, not presumed:
+`test/formatting/number-formatter-rhoella.spec.ts` attaches the published
+`rhoella` (0.3.0) fed by the published `rhoella-cldr` data (0.2.4, CLDR
+49.0.0), finds every one of the 96 supported locales resolving to the
+table's symbols, and replays the export's cases through it. Those two
+packages are dev dependencies for that proof, not runtime ones.
+
+**Why not by default:** the library entries are platform-neutral, and
+rhoella's data reaches a reader through a filesystem directory
+(`rhoella-cldr`'s Node reader; 12 MB on disk). A default attachment in the
+leaf therefore needs a data strategy this port does not have yet: carry the
+number path's two sealed artifacts (`manifest.json`, 50 KB, and
+`number-symbols.json`, 22 KB) as generated text — a Node generator reading
+`node_modules/rhoella-cldr`, under §7's provenance discipline — or make the
+runtime packages dependencies and leave the reader to each platform's entry.
+The CLI has no formatter or locale flag, so attaching there would change
+nothing it prints.
+
+**Trigger:** the `/formatting` publication (§9, P4), which is when a consumer
+can construct the runtime at all, or an owner ruling on shipping rhoella's
+data with the package. Until then a host that needs the runtime path calls
+`useRhoellaNumberFormat(rhoella.numberFormat)` after `rhoella.useCldrData`.
+
 ### LaTeX reader: `\{` is `Paren::Lcurly` by a measured rule until the oracle moves
 
 plurimath 0.12.8 (plurimath#676) reads an escaped LaTeX `\{` as

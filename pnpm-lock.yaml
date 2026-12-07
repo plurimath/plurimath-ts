@@ -39,6 +39,12 @@ importers:
       publint:
         specifier: ^0.3.0
         version: 0.3.22
+      rhoella:
+        specifier: ^0.3.0
+        version: 0.3.0
+      rhoella-cldr:
+        specifier: ^0.2.4
+        version: 0.2.4
       tsdown:
         specifier: 0.22.14
         version: 0.22.14(@arethetypeswrong/core@0.18.5)(publint@0.3.22)(typescript@7.0.2)
@@ -1424,6 +1430,12 @@ packages:
     engines: {node: '>= 0.4'}
     hasBin: true
 
+  rhoella-cldr@0.2.4:
+    resolution: {integrity: sha512-auwCGGxB8IILd5GkGYljq0YFMHueG8gxSwbKMYbyBsQZM4e43myeQ3ARvzjyCS6aM7zd9jY1L3cc75hwDeahVQ==}
+
+  rhoella@0.3.0:
+    resolution: {integrity: sha512-JzXu/7M6dtn3sg8bMXCcYmRZa3ITO5VmwuC0qPAMbJvWZ3K9M2zLiQz1fzHdz7jL7Ybr0wzW+cwDrjTWeq7FKw==}
+
   rolldown-plugin-dts@0.27.14:
     resolution: {integrity: sha512-ZvuDDwoIpRK9RPxDXratCpklFO9QZZWndf/sd0VBFb4LEj0jj07UcHK9OCh7V4XiFz2Z89ziyBC2K6tJiDjrbw==}
     engines: {node: ^22.18.0 || >=24.11.0}
@@ -2682,6 +2694,10 @@ snapshots:
       is-core-module: 2.16.2
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
+
+  rhoella-cldr@0.2.4: {}
+
+  rhoella@0.3.0: {}
 
   rolldown-plugin-dts@0.27.14(rolldown@1.2.1)(typescript@7.0.2):
     dependencies:

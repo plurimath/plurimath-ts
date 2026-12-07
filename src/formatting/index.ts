@@ -9,7 +9,10 @@
  * count, padding, number sign), notation (`e`, `scientific`, `engineering`,
  * with `e`, `times` and `exponentSign`), and base notation (`base`, prefix,
  * postfix, hex capitalization), and string-format templates
- * (`string-format.ts`). This is the shape, not the content: it exists
+ * (`string-format.ts`). The locale symbols a number renders with come from
+ * the locale-symbol authority (`numbers/symbol-resolver.ts`): rhoella's
+ * `numberFormat` when a runtime is attached (`useRhoellaNumberFormat`), the
+ * generated CLDR table otherwise. This is the shape, not the content: it exists
  * so a format's grammar and renderer can take these as parameters instead of
  * reaching for a global, and so the later work is filling in data rather
  * than restructuring rules.
@@ -61,4 +64,6 @@ export {
   formattedNotationText,
   isFormattedNotation,
 } from "./numbers/notation";
+export type { RhoellaNumberFormat } from "./numbers/symbol-resolver";
+export { useRhoellaNumberFormat } from "./numbers/symbol-resolver";
 export type { TextTarget } from "./numbers/text-renderer";

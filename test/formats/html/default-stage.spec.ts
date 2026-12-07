@@ -42,7 +42,7 @@ const digest = (path: string) =>
 
 describe("the current Ruby facade through the default HTML artifact", () => {
   it("pins nonempty observations and their producer", () => {
-    expect(fixture.oracle.commit).toBe("b0a695cbc5ce31fe8d0d3934d0c93428bb6d200e");
+    expect(fixture.oracle.commit).toBe("078884710fabca3c2749cf2d8f1eb1b753897fcd");
     expect(fixture.generatorSha256).toBe(digest("../../../scripts/probes/html-default-stage.rb"));
     expect(fixture.serializerSha256).toBe(digest("../../../scripts/generate-corpus.rb"));
     expect(fixture.cases).toHaveLength(24);

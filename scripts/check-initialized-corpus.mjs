@@ -20,6 +20,7 @@ import { toUnicodemath } from "../dist/unicodemath.js";
 import { createUnicodemathParser } from "../dist/unicodemath-umath.js";
 import { parseYaml } from "../test/core/corpus-yaml.ts";
 import { selectFacadeSuccessorsForPayloads } from "../test/core/facade-successor-profile.ts";
+import { TEXT_TARGET_DIVERGENCES } from "../test/formats/text-target-divergences.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const entries = process.argv.slice(2);
@@ -128,7 +129,21 @@ function currentObservationOf(row, target) {
   if (target === "omml" && knownDivergences[row.id] !== undefined) {
     return knownDivergences[row.id].portOutput;
   }
+  // A LaTeX or AsciiMath row the port does not write as the frozen row does,
+  // for a reason test/formats/text-target-divergences.ts records: the writer
+  // is held to the port's exact bytes there too.
+  const textDivergence = TEXT_TARGET_DIVERGENCES[target]?.get(row.id);
+  if (textDivergence !== undefined) return textDivergence.port;
   return row.expected[target];
+}
+
+/** Whether any text notation writer is held to a divergence for this row. */
+function textDivergenceOf(row) {
+  for (const divergences of Object.values(TEXT_TARGET_DIVERGENCES)) {
+    const divergence = divergences.get(row.id);
+    if (divergence !== undefined) return divergence;
+  }
+  return undefined;
 }
 
 function callOptions(call) {
@@ -199,7 +214,7 @@ for (const [format, generation] of Object.entries(generations)) {
       source: profile.source,
       modelEqual: false,
       superseded: supersededRows.has(row.id),
-      divergence: knownDivergences[row.id] !== undefined,
+      divergence: knownDivergences[row.id] !== undefined || textDivergenceOf(row) !== undefined,
       writers: [],
     };
     try {
@@ -269,6 +284,11 @@ const report = {
   writerProfile,
   facadeProfiles: facadeSuccessors.profiles,
   knownDivergences: Object.keys(knownDivergences),
+  textTargetDivergences: [
+    ...new Set(
+      Object.values(TEXT_TARGET_DIVERGENCES).flatMap((divergences) => [...divergences.keys()]),
+    ),
+  ],
   sources,
   summary,
   cases,

@@ -37,6 +37,11 @@ import { toMathml } from "../../src/formats/mathml/index";
 import { toOmml } from "../../src/formats/omml/index";
 import { parseUnicodemath, toUnicodemath } from "../../src/formats/unicodemath/index";
 import { aliasIndex, buildNode, readCensus, type SerializedNode } from "../core/model-builder";
+import {
+  FIXTURE_DIVERGENCE_REASONS,
+  FIXTURE_TEXT_DIVERGENCES,
+  type FixtureTextDivergence,
+} from "./text-target-divergences";
 
 type Target = "asciimath" | "latex" | "mathml" | "html" | "omml" | "unicodemath";
 
@@ -166,10 +171,30 @@ describe("the binary-function-kinds fixture", () => {
   });
 });
 
+const kindsDivergences = FIXTURE_TEXT_DIVERGENCES["binary-function/render-kinds"];
+const kindsDivergence = (row: Row, target: Target) => kindsDivergences.get(`${row.id}|${target}`);
+
 describe("binary-function kinds: the gem's bytes", () => {
-  it.each(named("expected"))("%s matches the gem byte-for-byte", (_name, row, target, result) => {
+  it.each(
+    named("expected").filter(([name]) => !kindsDivergences.has(name.split(" -> ").join("|"))),
+  )("%s matches the gem byte-for-byte", (_name, row, target, result) => {
     expect(render(target, build(row), row)).toBe(result.expected);
   });
+
+  it.each(named("expected").filter(([name]) => kindsDivergences.has(name.split(" -> ").join("|"))))(
+    "%s: a known divergence, the port's exact bytes and not the recorded ones",
+    (name, row, target, result) => {
+      const { port, gem, why } = kindsDivergence(row, target) as FixtureTextDivergence;
+      expect(gem, `${name}: the recorded bytes moved under the divergence`).toBe(result.expected);
+      expect(render(target, build(row), row), `${name}: ${FIXTURE_DIVERGENCE_REASONS[why]}`).toBe(
+        port,
+      );
+      expect(
+        port,
+        `${name} now writes the recorded bytes — drop the divergence (${FIXTURE_DIVERGENCE_REASONS[why]})`,
+      ).not.toBe(gem);
+    },
+  );
 });
 
 describe("binary-function kinds: the rows the gem refuses", () => {

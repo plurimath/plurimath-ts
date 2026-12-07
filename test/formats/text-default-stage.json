@@ -1,19 +1,19 @@
 {
   "oracle": {
-    "commit": "b0a695cbc5ce31fe8d0d3934d0c93428bb6d200e",
-    "ruby": "4.0.1",
-    "lockSha256": "f96dc6cd975477125156e67e1e9254993dc0dd6dc4ce517dd60b42d711d2a906",
+    "commit": "078884710fabca3c2749cf2d8f1eb1b753897fcd",
+    "ruby": "4.0.7",
+    "lockSha256": "06d372ce01d50f5063483b3420a93b23bf5bf18c6f6ed8dd1c45c0cda7289085",
     "xmlEngine": "Plurimath::XmlEngine::OxEngine",
     "gems": {
-      "amath": "0.2.1",
-      "ansi": "1.6.0",
-      "asciiunits": "0.1.6",
+      "amath": "0.2.2",
+      "ansi": "1.6.1",
+      "asciiunits": "0.1.8",
       "ast": "2.4.3",
       "base64": "0.3.0",
       "bcp47_spec": "0.2.1",
       "bigdecimal": "4.1.3",
-      "bundler": "4.0.3",
-      "canon": "0.3.127",
+      "bundler": "4.1.1",
+      "canon": "0.3.132",
       "concurrent-ruby": "1.3.8",
       "csv": "3.3.7",
       "diff-lcs": "1.6.2",
@@ -25,33 +25,34 @@
       "htmlentities": "4.4.2",
       "io-console": "0.9.5",
       "irb": "1.19.0",
-      "json": "3.1.0",
+      "json": "2.21.2",
       "language_server-protocol": "3.17.0.6",
-      "lasem": "0.1.0",
-      "latexmath": "1.0.0",
-      "leptris": "1.9.429.0",
+      "latexmath": "1.0.1",
+      "leptris": "1.9.465.0",
       "link_header": "0.0.8",
       "lint_roller": "1.1.0",
       "liquid": "5.14.0",
       "logger": "1.7.0",
-      "lutaml-model": "0.8.176",
+      "logifos": "0.1.0",
+      "lutaml-model": "0.8.213",
       "matrix": "0.4.3",
       "memo_wise": "1.13.0",
-      "mml": "2.4.8",
-      "moxml": "0.6.16",
+      "mml": "2.4.10",
+      "moxml": "0.6.42",
       "nokogiri": "1.19.7",
       "oga": "3.5",
       "omml": "0.2.12",
       "opal": "1.8.3",
       "opal-rspec": "1.1.0.alpha3",
+      "openmath": "0.2.1",
       "ostruct": "0.6.3",
-      "ox": "2.14.29",
+      "ox": "2.14.30",
       "paint": "2.3.0",
       "parallel": "2.3.0",
-      "parsanol": "1.5.9",
+      "parsanol": "1.7.1.2",
       "parser": "3.3.14.0",
       "parslet": "2.0.0",
-      "plurimath": "0.11.20",
+      "plurimath": "0.12.11",
       "pp": "0.6.4",
       "prettyprint": "0.2.1",
       "prism": "2.1.0",
@@ -64,19 +65,21 @@
       "rdoc": "8.1.0",
       "regexp_parser": "2.13.4",
       "reline": "0.7.0",
+      "rhoella": "0.2.4",
+      "rhoella-cldr": "0.2.6",
       "rspec": "3.13.2",
       "rspec-core": "3.13.7",
       "rspec-expectations": "3.13.6",
       "rspec-mocks": "3.13.9",
       "rspec-support": "3.13.8",
-      "rubocop": "1.92.3",
-      "rubocop-ast": "1.53.0",
+      "rubocop": "1.93.0",
+      "rubocop-ast": "1.54.0",
       "rubocop-performance": "1.27.0",
       "rubocop-rake": "0.7.1",
-      "rubocop-rspec": "3.10.2",
+      "rubocop-rspec": "3.11.0",
       "ruby-ll": "2.2.0",
       "ruby-progressbar": "1.13.0",
-      "rubyzip": "3.7.0",
+      "rubyzip": "3.7.1",
       "scanf": "1.0.0",
       "simplecov": "1.3.2",
       "strscan": "3.1.8",
@@ -90,11 +93,11 @@
       "unicode-name": "1.15.1",
       "unicode-types": "1.12.0",
       "unitsdb": "2.2.15",
-      "unitsml": "0.6.14",
-      "yeptris": "0.6.75.0"
+      "unitsml": "0.6.15",
+      "yeptris": "0.6.107.4"
     }
   },
-  "generatorSha256": "6bf2ea3536fa82d8234b52aa356e99889936c8c174c75e7ae7b9f89ee55b0c40",
+  "generatorSha256": "61df78f9b105e8160773d1ceeb5f01c0c20e65df8943ff567b7049b1f9659551",
   "serializerSha256": "38f4873f087ac47bee7ac59772a4e30f22590a2bed26bd3ded0149510c5b398b",
   "cases": [
     {
@@ -894,10 +897,10 @@
       },
       "rendered": {
         "asciimath": {
-          "bytes": "&#x1f600; x"
+          "bytes": "😀 x"
         },
         "latex": {
-          "bytes": "&#x1f600; x"
+          "bytes": "😀 x"
         },
         "mathml": {
           "bytes": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mi>&#x1f600;</mi>\n  <mi>x</mi>\n</math>\n"
@@ -1708,10 +1711,10 @@
       },
       "rendered": {
         "asciimath": {
-          "bytes": "&#x1f600; x"
+          "bytes": "😀 x"
         },
         "latex": {
-          "bytes": "&#x1f600; x"
+          "bytes": "😀 x"
         },
         "mathml": {
           "bytes": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mi>&#x1f600;</mi>\n  <mi>x</mi>\n</math>\n"

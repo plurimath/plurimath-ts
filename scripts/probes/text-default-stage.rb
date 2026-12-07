@@ -9,7 +9,7 @@ require "open3"
 
 oracle = File.realpath(ARGV.fetch(0))
 output = File.expand_path(ARGV.fetch(1))
-expected_commit = "b0a695cbc5ce31fe8d0d3934d0c93428bb6d200e"
+expected_commit = "078884710fabca3c2749cf2d8f1eb1b753897fcd"
 head, status = Open3.capture2("git", "-C", oracle, "rev-parse", "HEAD")
 abort "Wrong text reference revision" unless status.success? && head.strip == expected_commit
 dirty, status = Open3.capture2("git", "-C", oracle, "status", "--porcelain")

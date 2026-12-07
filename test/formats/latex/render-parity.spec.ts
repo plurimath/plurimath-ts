@@ -39,6 +39,7 @@ import {
   readCensus,
   readCorpusCases,
 } from "../../core/model-builder";
+import { TEXT_TARGET_DIVERGENCES, type TextTargetDivergence } from "../text-target-divergences";
 
 const cases = readCorpusCases();
 const aliases = aliasIndex(readCensus());
@@ -50,6 +51,10 @@ const aliases = aliasIndex(readCensus());
  * this port does at that boundary is asserted separately, not here.
  */
 const rendered = cases.filter((entry) => entry.expected.has("latex"));
+const divergences = TEXT_TARGET_DIVERGENCES.latex;
+/** The cases whose bytes this port reproduces, and the ones it does not. */
+const matching = rendered.filter((entry) => !divergences.has(entry.id));
+const divergent = rendered.filter((entry) => divergences.has(entry.id));
 
 function expectedLatex(entry: (typeof cases)[number]): string {
   const expected = entry.expected.get("latex");
@@ -81,11 +86,30 @@ describe("latex render parity, corpus layer (recorded model -> text)", () => {
     }
   });
 
-  it.each(rendered.map((entry) => [entry.id, entry] as const))(
+  it("pins only divergences of cases whose latex bytes the row carries", () => {
+    expect(divergent.map((entry) => entry.id)).toStrictEqual([...divergences.keys()]);
+  });
+
+  it.each(matching.map((entry) => [entry.id, entry] as const))(
     "%s: rendering the gem's model reproduces the gem's bytes",
     (_id, entry) => {
       const node = buildNode(entry.model, aliases);
       expect(toLatex(node)).toBe(expectedLatex(entry));
+    },
+  );
+
+  it.each(divergent.map((entry) => [entry.id, entry] as const))(
+    "%s: a known divergence, the port's exact bytes and not the pinned row's",
+    (_id, entry) => {
+      const { port, gem, reason } = divergences.get(entry.id) as TextTargetDivergence;
+      expect(gem, `${entry.id}: the row's bytes moved under the divergence`).toBe(
+        expectedLatex(entry),
+      );
+      expect(toLatex(buildNode(entry.model, aliases)), `${entry.id}: ${reason}`).toBe(port);
+      expect(
+        port,
+        `${entry.id} now writes the row's bytes — drop the divergence (${reason})`,
+      ).not.toBe(gem);
     },
   );
 });

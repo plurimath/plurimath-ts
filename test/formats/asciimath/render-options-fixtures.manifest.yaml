@@ -150,5 +150,5 @@ dependencies:
 payload:
   path: render-options-fixtures.json
   schema: plurimath-corpus/render-options/1
-  sha256: ee410be9648418c63119d9b25c8b51fade09a4e1e2db1e47d2a368e0c64cc64f
-  bytes: 263439
+  sha256: 08aecfb205bccb865e90a9d24fe9d47b73caa58172043691a5dbc51880a63c90
+  bytes: 263360

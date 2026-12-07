@@ -7,6 +7,7 @@ import { normalize, ParseError, ParseOptionError, RenderError } from "../../../s
 import Plurimath, { parse } from "../../../src/index";
 import { parseUnitsml } from "../../../src/unitsml/input";
 import { parseYaml } from "../../core/corpus-yaml";
+import { FIXTURE_TEXT_DIVERGENCES } from "../text-target-divergences";
 
 type Output = { readonly value?: string; readonly error?: string };
 interface Case {
@@ -78,6 +79,22 @@ describe("standalone UnitsML against Ruby's Formula input boundary", () => {
     for (const format of Object.keys(writers) as OutputFormat[]) {
       const expected = row.outputs?.[format];
       expect(expected).toBeDefined();
+      const divergence = FIXTURE_TEXT_DIVERGENCES["unitsml/standalone-input"].get(
+        `${row.input}|${format}`,
+      );
+      if (divergence !== undefined && expected?.error === undefined) {
+        // plurimath#683: the port decodes the reference where the fixture,
+        // measured at the frozen oracle pin, records it.
+        expect(expected?.value).toBe(divergence.gem);
+        for (const render of [
+          () => writers[format](formula),
+          () => convert(row.input, "unitsml", format),
+        ]) {
+          expect(render(), `${row.input} -> ${format}`).toBe(divergence.port);
+        }
+        expect(divergence.port).not.toBe(divergence.gem);
+        continue;
+      }
       for (const render of [
         () => writers[format](formula),
         () => convert(row.input, "unitsml", format),

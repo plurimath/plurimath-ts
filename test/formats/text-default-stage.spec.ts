@@ -78,7 +78,7 @@ const writers: Record<string, (formula: FormulaNode) => string> = {
 
 describe("the default text parsers through the Ruby-derived PARG stages", () => {
   it("pins nonempty reference observations and their generators", () => {
-    expect(fixture.oracle.commit).toBe("b0a695cbc5ce31fe8d0d3934d0c93428bb6d200e");
+    expect(fixture.oracle.commit).toBe("078884710fabca3c2749cf2d8f1eb1b753897fcd");
     expect(fixture.generatorSha256).toBe(digest("../../scripts/probes/text-default-stage.rb"));
     expect(fixture.serializerSha256).toBe(digest("../../scripts/generate-corpus.rb"));
     expect(fixture.cases).toHaveLength(37);

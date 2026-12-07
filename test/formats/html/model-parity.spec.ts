@@ -35,6 +35,12 @@ import { ParseFailed, type ParseValue, Slice } from "../../../src/pegkit/index";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
+import {
+  FIXTURE_DIVERGENCE_REASONS,
+  FIXTURE_TEXT_DIVERGENCES,
+  type FixtureTextDivergence,
+} from "../text-target-divergences";
+
 interface FixtureCase {
   readonly group: string;
   readonly input: string;
@@ -86,6 +92,12 @@ const renderedBytes = renders.filter(
   (row): row is typeof row & { outcome: string } => typeof row.outcome === "string",
 );
 const renderRefused = renders.filter((row) => typeof row.outcome !== "string");
+const htmlDivergences = FIXTURE_TEXT_DIVERGENCES["html/model-fixtures"];
+const htmlDivergence = (row: (typeof renders)[number]) =>
+  htmlDivergences.get(`${row.entry.group}|${row.entry.input}|${row.target}`);
+/** The rendered rows this port reproduces, and the ones it does not. */
+const renderedMatching = renderedBytes.filter((row) => htmlDivergence(row) === undefined);
+const renderedDivergent = renderedBytes.filter((row) => htmlDivergence(row) !== undefined);
 
 /** The parse options a row was recorded under: its `locale`, when it has one. */
 function optionsFor(entry: FixtureCase): { locale: string } | undefined {
@@ -206,12 +218,33 @@ describe("the rendered output of the parsed model", () => {
     expect(Object.keys(RENDERERS).length).toBe(4);
     expect(renderedBytes.length).toBe(899);
     expect(renderRefused.length).toBe(153);
+    expect(renderedDivergent.length).toBe(htmlDivergences.size);
   });
 
-  it.each(renderedBytes.map((row) => [row.entry.group, row.entry.input, row.target, row] as const))(
-    "%s %j to %s: reproduces the gem's bytes",
+  it.each(
+    renderedMatching.map((row) => [row.entry.group, row.entry.input, row.target, row] as const),
+  )("%s %j to %s: reproduces the gem's bytes", (_group, _input, _target, row) => {
+    expect(RENDERERS[row.target](parseHtml(row.entry.input))).toBe(row.outcome);
+  });
+
+  it.each(
+    renderedDivergent.map((row) => [row.entry.group, row.entry.input, row.target, row] as const),
+  )(
+    "%s %j to %s: a known divergence, the port's exact bytes and not the recorded ones",
     (_group, _input, _target, row) => {
-      expect(RENDERERS[row.target](parseHtml(row.entry.input))).toBe(row.outcome);
+      const { port, gem, why } = htmlDivergence(row) as FixtureTextDivergence;
+      expect(
+        gem,
+        `${row.entry.input} to ${row.target}: the recorded bytes moved under the divergence`,
+      ).toBe(row.outcome);
+      expect(
+        RENDERERS[row.target](parseHtml(row.entry.input)),
+        `${row.entry.input} to ${row.target}: ${FIXTURE_DIVERGENCE_REASONS[why]}`,
+      ).toBe(port);
+      expect(
+        port,
+        `${row.entry.input} to ${row.target} now writes the recorded bytes — drop the divergence (${FIXTURE_DIVERGENCE_REASONS[why]})`,
+      ).not.toBe(gem);
     },
   );
 

@@ -51,45 +51,49 @@ export function selectFacadeSuccessors(
   }
 
   const byFrozenId = new Map<string, CorpusSuccessor>();
-  const rendererRows = eachSelectedSuccessor(pins, ({ entry, source, profile, where }) => {
-    const payloadPath = source.path.slice(CORPUS_PREFIX.length);
-    const record = payloads.get(payloadPath);
-    if (!source.path.startsWith(CORPUS_PREFIX) || record === undefined) {
-      throw new FacadeSuccessorError(
-        `the pinned corpus holds no payload ${source.path} (${where})`,
+  const { rendererRows, observationRows } = eachSelectedSuccessor(
+    pins,
+    ({ entry, source, profile, where }) => {
+      const payloadPath = source.path.slice(CORPUS_PREFIX.length);
+      const record = payloads.get(payloadPath);
+      if (!source.path.startsWith(CORPUS_PREFIX) || record === undefined) {
+        throw new FacadeSuccessorError(
+          `the pinned corpus holds no payload ${source.path} (${where})`,
+        );
+      }
+      if (record.sha256 !== source.sha256) {
+        throw new FacadeSuccessorError(`source checksum differs: ${source.path} (${where})`);
+      }
+      const payload = payloadOfCase.get(source.id);
+      const matches = payload?.cases.filter((frozen) => frozen.id === source.id) ?? [];
+      const frozen = matches[0];
+      if (payload?.path !== payloadPath || matches.length !== 1 || frozen === undefined) {
+        throw new FacadeSuccessorError(
+          `expected exactly one frozen source row: ${source.path}#${source.id} (${where})`,
+        );
+      }
+      byFrozenId.set(
+        source.id,
+        applyReplacements(
+          (target) =>
+            frozen.expected.has(target)
+              ? { kind: "output", bytes: frozen.expected.get(target) as string }
+              : frozen.refusals.has(target)
+                ? { kind: "refusal", category: frozen.refusals.get(target) as string }
+                : undefined,
+          [...frozen.expected.keys(), ...frozen.refusals.keys()],
+          entry,
+          source,
+          profile,
+          where,
+        ),
       );
-    }
-    if (record.sha256 !== source.sha256) {
-      throw new FacadeSuccessorError(`source checksum differs: ${source.path} (${where})`);
-    }
-    const payload = payloadOfCase.get(source.id);
-    const matches = payload?.cases.filter((frozen) => frozen.id === source.id) ?? [];
-    const frozen = matches[0];
-    if (payload?.path !== payloadPath || matches.length !== 1 || frozen === undefined) {
-      throw new FacadeSuccessorError(
-        `expected exactly one frozen source row: ${source.path}#${source.id} (${where})`,
-      );
-    }
-    byFrozenId.set(
-      source.id,
-      applyReplacements(
-        (target) =>
-          frozen.expected.has(target)
-            ? { kind: "output", bytes: frozen.expected.get(target) as string }
-            : frozen.refusals.has(target)
-              ? { kind: "refusal", category: frozen.refusals.get(target) as string }
-              : undefined,
-        [...frozen.expected.keys(), ...frozen.refusals.keys()],
-        entry,
-        source,
-        profile,
-        where,
-      ),
-    );
-  });
+    },
+  );
   return {
     profiles: pins.profiles.map((pin) => pin.name),
     byFrozenId,
     rendererRows,
+    observationRows,
   };
 }

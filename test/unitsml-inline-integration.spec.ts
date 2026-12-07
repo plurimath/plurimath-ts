@@ -10,6 +10,7 @@ import { toOmml } from "../src/formats/omml/index";
 import { toUnicodemath } from "../src/formats/unicodemath/index";
 import { parse } from "../src/parse";
 import type { UnitsmlRenderOptions } from "../src/unitsml/index";
+import { FIXTURE_TEXT_DIVERGENCES } from "./formats/text-target-divergences";
 
 interface Outcome {
   readonly value?: string;
@@ -79,6 +80,17 @@ describe("inline UnitsML against the measured Plurimath pipeline", () => {
         const result = row.renders?.[format];
         expect(result, `${row.input}: missing measured ${format} outcome`).toBeDefined();
         const formula = parseAsciimath(row.parseInput);
+        const divergence = FIXTURE_TEXT_DIVERGENCES["unitsml/probe-fixtures"].get(
+          `${row.parseInput}|${JSON.stringify(row.options)}|${format}`,
+        );
+        if (divergence !== undefined && result?.raises === undefined) {
+          // plurimath#683: the port decodes the reference where the fixture,
+          // measured at the frozen oracle pin, records it.
+          expect(result?.value).toBe(divergence.gem);
+          expect(render(formula, { unitsml: unitOptions(row) })).toBe(divergence.port);
+          expect(divergence.port).not.toBe(divergence.gem);
+          return;
+        }
         if (result?.raises !== undefined)
           expect(() => render(formula, { unitsml: unitOptions(row) })).toThrow(RenderError);
         else expect(render(formula, { unitsml: unitOptions(row) })).toBe(result?.value);

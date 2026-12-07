@@ -6,7 +6,7 @@
  */
 
 import { RenderError } from "../../core/index";
-import { RUBY_ABSTRACT_CLASSES } from "../../core/nodes";
+import { htmlEntityToUnicode, RUBY_ABSTRACT_CLASSES } from "../../core/nodes";
 import { NODE_SPECS } from "../../core/normalize";
 import {
   classBasename,
@@ -41,9 +41,11 @@ export function renderSymbol(node: NodeOf<"symbol">, context: RenderContext): st
   // constructor's default makes it.
   const id = node.id ?? classBasename(NODE_SPECS.symbol.rubyClass);
   if (VALUE_RENDERED_SYMBOL_IDS.has(id)) {
-    // `Symbols::Symbol#to_asciimath`: `value.nil? ? "" : value`. `Paren`
-    // inherits it unchanged (measured).
-    return interpolatedValue(node.value, node.kind, "symbol.value");
+    // `Symbols::Symbol#to_asciimath`: `value.nil? ? "" : value` with the
+    // value's entity references decoded (plurimath#683 — the markup readers
+    // keep a token as entities, and an entity is neither AsciiMath nor
+    // LaTeX). `Paren` inherits it unchanged (measured).
+    return htmlEntityToUnicode(interpolatedValue(node.value, node.kind, "symbol.value"));
   }
   const exception = SYMBOL_EXCEPTIONS.get(id);
   if (exception !== undefined) {

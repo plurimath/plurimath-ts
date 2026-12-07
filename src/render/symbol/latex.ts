@@ -8,7 +8,7 @@
  * consultation here, and the context parameter is dropped.
  */
 
-import { RUBY_ABSTRACT_CLASSES } from "../../core/nodes";
+import { htmlEntityToUnicode, RUBY_ABSTRACT_CLASSES } from "../../core/nodes";
 import { NODE_SPECS } from "../../core/normalize";
 import {
   classBasename,
@@ -38,7 +38,9 @@ export function renderSymbol(node: NodeOf<"symbol">): string | null {
   const id = node.id ?? classBasename(NODE_SPECS.symbol.rubyClass);
   if (VALUE_RENDERED_SYMBOL_IDS.has(id)) {
     // `Symbols::Symbol#to_latex` (`symbols/symbol.rb:56`): `specific_values`
-    // first, then the raw value — nil stays Ruby-nil. `Paren` inherits it
+    // first, then the value's entity references decoded (plurimath#683 — the
+    // markup readers keep a token as entities, and an entity is neither
+    // AsciiMath nor LaTeX) — nil stays Ruby-nil. `Paren` inherits it
     // unchanged (measured).
     const value = node.value;
     if (value === null || value === undefined) return null;
@@ -46,7 +48,7 @@ export function renderSymbol(node: NodeOf<"symbol">): string | null {
     if (text === "{:" || text === ":}") return "";
     if (text === "{" || text === "}" || text === "_") return `\\${text}`;
     if (text === "if") return "\\operatorname{if}";
-    return text;
+    return htmlEntityToUnicode(text);
   }
   const literal = LATEX_SYMBOLS.get(id);
   // The factory records the error as this walk's own throw (a

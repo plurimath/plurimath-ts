@@ -1,11 +1,14 @@
 /**
- * Mirrors `function/text.rb` — `Text#to_latex` (:30):
- * `"\\text{#{parse_text('latex') || parameter_one}}"` — for latex,
- * `parse_text` only unwraps `unicode[:name]` tokens to their names. Nil
- * interpolates to nothing; anything but a string dies in `gsub`.
+ * Mirrors `function/text.rb` — `Text#to_latex` (:31):
+ * `"\\text{#{html_entity_to_unicode(parse_text('latex') || parameter_one)}}"` —
+ * for latex, `parse_text` only unwraps `unicode[:name]` tokens to their
+ * names, and the entity references a markup reader kept are decoded
+ * (plurimath#683: an entity is neither AsciiMath nor LaTeX). Nil interpolates
+ * to nothing; anything but a string dies in `gsub`.
  */
 
 import { RenderError } from "../../core/index";
+import { htmlEntityToUnicode } from "../../core/nodes";
 import { describeSlot, FORMAT, type NodeOf } from "../../formats/latex/render-shared";
 
 export function renderText(node: NodeOf<"text">): string {
@@ -18,5 +21,5 @@ export function renderText(node: NodeOf<"text">): string {
       "text",
     );
   }
-  return `\\text{${parameterOne.replace(/unicode\[:(\w+)\]/g, "$1")}}`;
+  return `\\text{${htmlEntityToUnicode(parameterOne.replace(/unicode\[:(\w+)\]/g, "$1"))}}`;
 }

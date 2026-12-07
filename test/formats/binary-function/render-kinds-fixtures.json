@@ -2139,10 +2139,10 @@
       },
       "results": {
         "asciimath": {
-          "expected": "mlabeledtr(a)(&#x3b1;)"
+          "expected": "mlabeledtr(a)(α)"
         },
         "latex": {
-          "expected": "\\mlabeledtr{a}{&#x3b1;}"
+          "expected": "\\mlabeledtr{a}{α}"
         },
         "mathml": {
           "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mtable>\n    <mlabeledtr>\n      <mtd>\n        <mi>&#x3b1;</mi>\n      </mtd>\n      <mtd>\n        <mi>a</mi>\n      </mtd>\n    </mlabeledtr>\n  </mtable>\n</math>\n"
@@ -2728,10 +2728,10 @@
       },
       "results": {
         "asciimath": {
-          "expected": "inf_(a)^(&#x2032;)"
+          "expected": "inf_(a)^(′)"
         },
         "latex": {
-          "expected": "\\inf_{a}^{&#x2032;}"
+          "expected": "\\inf_{a}^{′}"
         },
         "mathml": {
           "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <munderover>\n    <mo>inf</mo>\n    <mi>a</mi>\n    <mi>&#x2032;</mi>\n  </munderover>\n</math>\n"
@@ -6850,10 +6850,10 @@
       },
       "results": {
         "asciimath": {
-          "expected": "\\ _()^(5)&#x644;_(12)^()"
+          "expected": "\\ _()^(5)ل_(12)^()"
         },
         "latex": {
-          "expected": "{}_{}^{5}&#x644;_{12}^{}"
+          "expected": "{}_{}^{5}ل_{12}^{}"
         },
         "mathml": {
           "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mmultiscripts>\n    <mi>&#x644;</mi>\n    <mn>12</mn>\n    <none/>\n    <mprescripts/>\n    <none/>\n    <mn>5</mn>\n  </mmultiscripts>\n</math>\n"

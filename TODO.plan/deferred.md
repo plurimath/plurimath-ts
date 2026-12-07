@@ -811,6 +811,59 @@ moving fails the row's own test.
 become the port's to match), drop the entry, and the row's test goes back to
 byte equality with the gem.
 
+### LaTeX and AsciiMath renderers: one corpus row the gem refuses is a pinned divergence
+
+The same profile, `writer-fidelity-v2`, turns `mathml-scripts-018` into a
+refusal in both text notations: an `actuarial` enclosure has no LaTeX or
+AsciiMath spelling, and the gem raises `UnsupportedSerialization` there. This
+pin does not select that profile (see the entry above), so the row still
+carries the bytes from before the refusal, and the port does not refuse the
+enclosure.
+
+Until plurimath#683 the port reproduced those stale bytes by coincidence: the
+row's invisible separator was written as `&#x2063;` by both. The LaTeX and
+AsciiMath writers now decode it to U+2063, as the gem's do, so the port writes
+`a_{n ⁣ i}` where the row records `a_{n &#x2063; i}`.
+
+The divergence is recorded in `test/formats/text-target-divergences.ts`, and
+the two `render-parity.spec.ts` corpus layers pin it both ways: the port's
+exact bytes, and that they are not the row's.
+
+**Trigger:** the same as the entry above — porting OMML colour run properties
+and selecting `writer-fidelity-v2`. Its enclosure refusals then become the
+port's to match, the port refuses the row as the gem does, and this entry and
+the two map entries go.
+
+### LaTeX and AsciiMath writers: twenty fixture answers that predate plurimath#683 are pinned divergences
+
+The same change reaches the port's measured fixtures. Each entity-bearing
+LaTeX or AsciiMath answer was re-rendered with the oracle gem at the fix
+commit, row by row: every one is the entity decode of the recorded answer,
+except one enclosure row the gem refuses today. The fixtures divide by what
+may be edited:
+
+- **The omitted family** (`render-kinds-fixtures`, `render-options-fixtures`,
+  which CI checks for determinism only): twelve answers are rewritten in
+  place to the decode, as the OMML conformance wave rewrote its own, and the
+  manifests' `payload.sha256`/`bytes` move.
+- **Everything CI regenerates at the frozen oracle pin** (`html/model-fixtures`,
+  `unitsml/probe-fixtures`, `unitsml/standalone-input`, and the two stage
+  fixtures' probes): the bytes cannot be edited, so the port's exact bytes are
+  pinned beside the recorded ones in `FIXTURE_TEXT_DIVERGENCES` in
+  `test/formats/text-target-divergences.ts`, with two reasons and no others —
+  `pinned-oracle` (measured at plurimath 0.11.20 before the decode) and
+  `refused-today` (`mathml-menclose-actuarial`, the `actuarial` enclosure of
+  the entry above). Four specs hold their writers to those bytes, and CI's
+  initialized-corpus replay (`scripts/check-initialized-corpus.mjs`) reads the
+  corpus-layer map the same way.
+- The two stage fixtures (`text-default-stage.json`, `html/default-stage.json`)
+  were re-measured by their probes at the fix commit; the answers moved by the
+  decode alone and the probes' `expected_commit` moved with them.
+
+**Trigger:** moving the oracle pin past plurimath#683 regenerates the pinned
+fixtures with the decoded bytes, and every `pinned-oracle` entry goes; the
+`refused-today` entry goes with the two entries above.
+
 ## Upstream issues
 
 Defects in the Ruby gem, found while building the port. All reproduce on a

@@ -2,13 +2,13 @@
   "schema": "plurimath-ts.number-formatter-export/1",
   "source": {
     "repository": "https://github.com/plurimath/plurimath-testsuite",
-    "commit": "650acf81096b0d920655c5ed4b0aae529ce4bb15",
+    "commit": "34a4f6a382b7549907baccd397782d7235079c2e",
     "path": "exports/number-formatter.json",
-    "oracle_commit": "c576a88c0904d72a6f2520ab0b19ceb744b5ae8c",
-    "note": "A byte-identical copy; the testsuite submodule pinned here predates the export. Re-copy the file together with this sidecar when the export is regenerated: scripts/generate-formatting-data.rb refuses a copy whose digest this sidecar does not record, and a copy that differs from the submodule's once the submodule carries the export."
+    "oracle_commit": "b36bdca3850467e17c2ac2b054cb9862d5a35b2b",
+    "note": "A byte-identical copy of that testsuite commit's export, generated from plurimath at the oracle commit. The testsuite submodule pins the same commit, and scripts/generate-formatting-data.rb refuses a copy whose digest this sidecar does not record, or one that differs from the submodule's."
   },
   "payload": {
-    "sha256": "837f1fa5901729ffcbc3a5e4247c91279eac1ea323c1d85903571868930923c5",
-    "case_table_sha256": "ff883e690f9543e997d0ca873b50bcd814d109b43f07e742b4842143feae1d13"
+    "sha256": "120aeccfad23497cbeda185d3c3ebd046fac4dbfaf8178affcc0400d465e556b",
+    "case_table_sha256": "b778f129ec61d1deecb7bfe905c5836b380650e508d826ba5d5849fc71b9b9a1"
   }
 }

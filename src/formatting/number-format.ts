@@ -70,7 +70,8 @@ import {
   resolveBaseNotation,
 } from "./numbers/base-notation";
 import { type FormattedNumber, formattedNumberText } from "./numbers/formatted-number";
-import { HANGING_MODES, type Hanging } from "./numbers/integer";
+import { formatFractionGroups } from "./numbers/fraction";
+import { formatIntegerGroups, HANGING_MODES, type Hanging } from "./numbers/integer";
 import {
   type FormattedNotation,
   formattedExponent,
@@ -82,6 +83,7 @@ import {
   renderNotation,
 } from "./numbers/notation";
 import { formatNumber, type NumericOptions } from "./numbers/number-renderer";
+import { Source } from "./numbers/source";
 import {
   mergeSymbols,
   resolveSymbols,
@@ -650,6 +652,87 @@ export function resolveNumberFormat(
   call: NumberFormatCall | null | undefined = null,
 ): NumberFormat | null {
   if (formatter === null || formatter === undefined) return null;
+  return resolveFormatOptions(
+    resolveFormatterSymbols(formatter, format, call),
+    format,
+    call,
+    formatter,
+  );
+}
+
+/**
+ * `NumberFormatter#exact_number` (`number_formatter.rb`, plurimath#694): the
+ * digits as given, through the symbol layers only. Resolves exactly the symbol
+ * layers `resolveNumberFormat` does — locale, profile defaults, authority and
+ * its named format, the formatter's symbols, a `localize_number` template,
+ * then the call's `format:` — validates the merged set as in every call, and
+ * then drops every digit decision (`FormatOptions#symbols_only`): the result
+ * can only group, mark and sign the digits. A `decimal` of `nil` is refused,
+ * as in the gem: without its marker the payload would read as another number.
+ *
+ * The call carries no `precision`: that keyword belongs to `localized_number`.
+ *
+ * @throws {ConfigurationError} the gem's formatter-option refusals.
+ */
+export function resolveExactNumberFormat(
+  formatter: FormatterOptions | null | undefined,
+  format: string,
+  call: ExactNumberFormatCall | null | undefined = null,
+): NumberFormat | null {
+  if (formatter === null || formatter === undefined) return null;
+  assertKnownOptions(call ?? {}, ACCEPTED_EXACT_CALL_KEYS, format);
+  // The full merged set is validated as in every call — an invalid digit
+  // option raises here, exactly as it does for `localized_number` — and the
+  // digit decisions are then dropped: the exact rendering reads none of them
+  // (`FormatOptions#symbols_only`, `ExactRenderer`).
+  const resolved = resolveFormatOptions(
+    resolveFormatterSymbols(formatter, format, call),
+    format,
+    {
+      precision: null,
+    },
+    null,
+  );
+  const exact: NumberFormat = {
+    ...resolved,
+    precision: null,
+    significant: 0,
+    digitCount: 0,
+    paddingDigits: 0,
+    paddingGroupDigits: 0,
+    notation: null,
+    baseNotation: resolveBaseNotation(DEFAULT_BASE, undefined, undefined, null),
+  };
+  if (exact.decimal === "") {
+    throw invalidFormatterOption(
+      "decimal",
+      null,
+      "a String; without its decimal marker the number reads as another number",
+      format,
+    );
+  }
+  return exact;
+}
+
+/** The exact entry point's keywords: `localized_number`'s minus `precision`. */
+export interface ExactNumberFormatCall {
+  readonly locale?: unknown;
+  readonly format?: FormatterSymbolOptions | string | null;
+  readonly authority?: string | null;
+}
+
+const ACCEPTED_EXACT_CALL_KEYS: readonly string[] = ["locale", "format", "authority"];
+
+/**
+ * The formatter's own layers, the call's keywords and the merged symbol set —
+ * every validation both entry points share (`#initialize`'s profile checks,
+ * `symbols_for`'s layering, `FormatOptions#validate_padding_options!`).
+ */
+function resolveFormatterSymbols(
+  formatter: FormatterOptions,
+  format: string,
+  call: NumberFormatCall | ExactNumberFormatCall | null | undefined,
+): SymbolHash {
   const profile =
     formatter.profile === undefined || formatter.profile === null ? "standard" : formatter.profile;
   if (profile !== "standard" && profile !== "base") {
@@ -690,6 +773,16 @@ export function resolveNumberFormat(
     throw conflictingFormatterOptions(format);
   }
 
+  return merged;
+}
+
+/** The resolved options: every field the renderers read, from one merged symbol set. */
+function resolveFormatOptions(
+  merged: SymbolHash,
+  format: string,
+  call: NumberFormatCall | null | undefined,
+  formatter: FormatterOptions | null,
+): NumberFormat {
   const resolved: NumberFormat = {
     decimal: separatorOption(
       merged.decimal,
@@ -748,7 +841,7 @@ export function resolveNumberFormat(
       format,
     ),
     precision: explicitPrecision(
-      call?.precision === undefined ? formatter.precision : call.precision,
+      call?.precision === undefined ? (formatter?.precision ?? null) : call.precision,
       merged.precision,
       format,
     ),
@@ -897,4 +990,26 @@ export function applyNumberFormat(
   const result = formatNumberValue(value, format);
   if (isFormattedNotation(result)) return formattedNotationText(result);
   return target === undefined ? formattedNumberText(result) : renderNumberText(result, target);
+}
+
+/**
+ * `NumberFormatter#exact_number`'s rendering: the digits as given — the
+ * mantissa's own digit strings (`Source#integer_digits`/`#fraction_digits`,
+ * leading zeros and stated trailing zeros included, which the basic
+ * pipeline's `Parts` normalization would fold), grouped and marked, the sign
+ * from the value and `number_sign`, and the exponent suffix kept verbatim
+ * (`ExactRenderer#render`). `value` must satisfy `isGemNumericValue`.
+ */
+export function applyExactNumber(value: string, format: NumberFormat): string {
+  const source = new Source(value);
+  const number: FormattedNumber = {
+    sign: source.sign,
+    integerPart: formatIntegerGroups(source.integerDigits, format),
+    fractionPart:
+      source.fractionDigits === "" ? "" : formatFractionGroups(source.fractionDigits, format),
+    decimalSeparator: format.decimal,
+    baseNotation: format.baseNotation,
+    numberSign: format.numberSign,
+  };
+  return `${formattedNumberText(number)}${value.match(/[eE][+-]?\d+$/)?.[0] ?? ""}`;
 }

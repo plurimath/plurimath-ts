@@ -10,14 +10,18 @@
  * `NumberFormatter.new(locale, localize_number:, symbols:, authority:)` with
  * `localized_number(input, format: inline || format)`, the `standard` one is
  * `Formatter::Standard.new(locale:, string_format:, options: symbols ⊕
- * { authority:, format: })` with `localized_number(input, format: inline)`.
+ * { authority:, format: })` with `localized_number(input, format: inline)`,
+ * and the `exact` one is the same construction as `number_formatter` with
+ * `exact_number(input, format: inline || format)` (plurimath#694).
  */
 
 import {
+  applyExactNumber,
   applyNumberFormat,
   type FormatterOptions,
   type NumberFormatCall,
   OPTION_VOCABULARY,
+  resolveExactNumberFormat,
   resolveNumberFormat,
 } from "../../src/formatting/index";
 
@@ -30,7 +34,7 @@ export interface ExportedCase {
   readonly symbols: Readonly<Record<string, string | number>>;
   readonly authority: string | null;
   readonly format: string | null;
-  readonly inline: Readonly<Record<string, string | number>> | string | null;
+  readonly inline: Readonly<Record<string, string | number | null>> | string | null;
   readonly input: string;
   readonly expected?: string;
   readonly error?: { readonly class: string; readonly message: string };
@@ -38,7 +42,7 @@ export interface ExportedCase {
 
 /** The export's keys are the gem's; the port's are its own (`option-vocabulary.ts`). */
 export function translateKeys(
-  hash: Readonly<Record<string, string | number>>,
+  hash: Readonly<Record<string, string | number | null>>,
 ): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(hash).map(([key, value]) => {
@@ -52,7 +56,7 @@ export function translateKeys(
 
 /** `build_formatter` on the export script, per profile: one case's answer through the port. */
 export function resolveCase(kase: ExportedCase): string {
-  const call = kase.inline ?? (kase.profile === "number_formatter" ? kase.format : null) ?? {};
+  const call = kase.inline ?? (kase.profile === "standard" ? null : kase.format) ?? {};
   const callFormat: NumberFormatCall = {
     format: typeof call === "string" ? call : translateKeys(call),
   };
@@ -74,6 +78,11 @@ export function resolveCase(kase: ExportedCase): string {
           localizerSymbols: translateKeys(kase.symbols),
           authority: kase.authority,
         };
+  if (kase.profile === "exact") {
+    const exact = resolveExactNumberFormat(formatter, "asciimath", callFormat);
+    if (exact === null) throw new Error(`${kase.id}: the port answered no format at all`);
+    return applyExactNumber(kase.input, exact);
+  }
   const format = resolveNumberFormat(formatter, "asciimath", callFormat);
   if (format === null) throw new Error(`${kase.id}: the port answered no format at all`);
   return applyNumberFormat(kase.input, format);

@@ -41,6 +41,7 @@ export {
 } from "./locales";
 export type {
   BaseFormatterOptions,
+  ExactNumberFormatCall,
   FormatterOptions,
   FormatterSymbolOptions,
   MathmlNumber,
@@ -49,11 +50,13 @@ export type {
   StandardFormatterOptions,
 } from "./number-format";
 export {
+  applyExactNumber,
   applyNumberFormat,
   formatNumberForMathml,
   formatNumberValue,
   isGemNumericValue,
   refuseNonNumericUnderFormatter,
+  resolveExactNumberFormat,
   resolveNumberFormat,
 } from "./number-format";
 export type { FormattedNumber } from "./numbers/formatted-number";

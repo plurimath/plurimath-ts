@@ -104,9 +104,9 @@ describe("the number-formatter export, replayed", () => {
   });
 
   it("replays every case as the Ruby oracle answers it", () => {
-    expect(EXPORT.cases).toHaveLength(45);
+    expect(EXPORT.cases).toHaveLength(66);
     const refusals = EXPORT.cases.filter((kase) => kase.error !== undefined);
-    expect(refusals).toHaveLength(4);
+    expect(refusals).toHaveLength(5);
     for (const kase of EXPORT.cases) {
       if (kase.error === undefined) {
         expect(resolveCase(kase), kase.id).toBe(kase.expected);

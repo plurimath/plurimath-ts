@@ -506,7 +506,7 @@ module FormattingDataGenerator
   # option keys as strings; the gem reads symbol keys (`symbols[:group_digits]`
   # — a string-keyed option is silently ignored, not refused), so the replay
   # symbolizes every hash it hands over, as the export's own Ruby table has
-  # them.
+  # them. The exact profile answers through `exact_number` (plurimath#694).
   def verify_export_cases!(cases)
     cases.each do |kase|
       symbols = deep_symbolize(kase["symbols"])
@@ -524,10 +524,15 @@ module FormattingDataGenerator
             authority: kase["authority"],
           )
         end
-      call = kase["inline"] || (kase["profile"] == "number_formatter" ? kase["format"] : nil) || {}
+      call = kase["inline"] || (kase["profile"] == "standard" ? nil : kase["format"]) || {}
       call = deep_symbolize(call) unless call.is_a?(::String)
       begin
-        live = formatter.localized_number(kase["input"], format: call)
+        live =
+          if kase["profile"] == "exact"
+            formatter.exact_number(kase["input"], format: call)
+          else
+            formatter.localized_number(kase["input"], format: call)
+          end
         expected = kase["expected"]
         raise Error, "case #{kase['id'].inspect}: Ruby answers #{live.inspect}, the export #{expected.inspect}" unless live == expected
       rescue Plurimath::ConfigurationError => e

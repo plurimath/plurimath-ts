@@ -74,7 +74,7 @@ describe("rhoella's numberFormat on the config path", () => {
       }
       expect(() => resolveCase(kase), kase.id).toThrow(ConfigurationError);
     }
-    expect(outputs).toBe(41);
+    expect(outputs).toBe(61);
   });
 });
 

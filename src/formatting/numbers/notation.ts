@@ -139,7 +139,7 @@ function engineeringPrecision(
   if (source.isZero) return source.notationPrecision;
 
   const integerLength = coefficient.integerDigits.length;
-  const budget = Math.max(options.significant, options.digitCount);
+  const budget = Math.max(options.effectiveSignificant, options.digitCount);
   if (budget <= 0) return Math.max(source.significantDigitCount - integerLength, 0);
 
   let fractionBudget = Math.max(budget - integerLength, 0);
@@ -163,7 +163,7 @@ export function renderNotation(
   const precision = resolveNotationPrecision(
     source,
     options.precision,
-    { base: options.baseNotation.base, significant: options.significant },
+    { base: options.baseNotation.base, significant: options.effectiveSignificant },
     options.digitCount,
   );
 

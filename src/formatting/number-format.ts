@@ -390,6 +390,24 @@ function countOption(
 }
 
 /**
+ * Equal positive `padding_digits` and `padding_group_digits` widths agree and
+ * may be combined; anything else (including zero widths) stays the gem's
+ * `conflicting_formatter_options` refusal.
+ */
+function matchingPaddingWidths(merged: SymbolHash): boolean {
+  const digits = merged.paddingDigits;
+  const group = merged.paddingGroupDigits;
+  return (
+    typeof digits === "number" &&
+    typeof group === "number" &&
+    Number.isInteger(digits) &&
+    Number.isInteger(group) &&
+    digits > 0 &&
+    digits === group
+  );
+}
+
+/**
  * `FormatOptions#padding` (`format_options.rb:140`): the first character of
  * the given string; absent, `null` and `""` all mean `"0"`. A Boolean is the
  * gem's `invalid_formatter_option` (`separator_option`); any other type the gem
@@ -697,6 +715,7 @@ export function resolveExactNumberFormat(
     ...resolved,
     precision: null,
     significant: 0,
+    effectiveSignificant: 0,
     digitCount: 0,
     paddingDigits: 0,
     paddingGroupDigits: 0,
@@ -767,9 +786,13 @@ function resolveFormatterSymbols(
     inline,
   );
 
-  // `FormatOptions#validate_padding_options!` (`format_options.rb:263`) is
-  // keyed on the KEY being present in the merged set, not on its value.
-  if (Object.hasOwn(merged, "paddingDigits") && Object.hasOwn(merged, "paddingGroupDigits")) {
+  // `FormatOptions#validate_padding_options!`: both width keys may be set
+  // only when they state the same positive width.
+  if (
+    Object.hasOwn(merged, "paddingDigits") &&
+    Object.hasOwn(merged, "paddingGroupDigits") &&
+    !matchingPaddingWidths(merged)
+  ) {
     throw conflictingFormatterOptions(format);
   }
 
@@ -783,6 +806,24 @@ function resolveFormatOptions(
   call: NumberFormatCall | null | undefined,
   formatter: FormatterOptions | null,
 ): NumberFormat {
+  const significant = countOption(merged.significant, "significant", "significant", 0, format);
+  const paddingDigits = countOption(
+    merged.paddingDigits,
+    "paddingDigits",
+    "padding_digits",
+    0,
+    format,
+  );
+  const paddingGroupDigits = countOption(
+    merged.paddingGroupDigits,
+    "paddingGroupDigits",
+    "padding_group_digits",
+    0,
+    format,
+  );
+  // Integer padding fixes the digit width: it takes precedence over
+  // `significant` rounding, so the digits stay exact.
+  const effectiveSignificant = paddingDigits > 0 || paddingGroupDigits > 0 ? 0 : significant;
   const resolved: NumberFormat = {
     decimal: separatorOption(
       merged.decimal,
@@ -845,17 +886,12 @@ function resolveFormatOptions(
       merged.precision,
       format,
     ),
-    significant: countOption(merged.significant, "significant", "significant", 0, format),
+    significant,
+    effectiveSignificant,
     digitCount: countOption(merged.digitCount, "digitCount", "digit_count", 0, format),
     padding: paddingOption(merged.padding, format),
-    paddingDigits: countOption(merged.paddingDigits, "paddingDigits", "padding_digits", 0, format),
-    paddingGroupDigits: countOption(
-      merged.paddingGroupDigits,
-      "paddingGroupDigits",
-      "padding_group_digits",
-      0,
-      format,
-    ),
+    paddingDigits,
+    paddingGroupDigits,
     numberSign: symbolOption(merged.numberSign, "number_sign", format),
     notation: notationOption(merged.notation, format),
     exponentSeparator: symbolOption(merged.e, "e", format) ?? "e",

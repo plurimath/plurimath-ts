@@ -343,6 +343,106 @@ describe("measured on the oracle", () => {
   });
 });
 
+describe("issue 729 base conversion profiles", () => {
+  const profiles: Record<string, FormatterSymbolOptions> = {
+    hexBytes: {
+      base: 16,
+      basePostfix: "h",
+      groupDigits: 2,
+      group: "h ",
+      paddingDigits: 2,
+      paddingGroupDigits: 2,
+      hexCapital: true,
+      significant: 2,
+    },
+    hex0x: {
+      base: 16,
+      basePrefix: "0x",
+      groupDigits: 2,
+      group: " 0x",
+      paddingGroupDigits: 2,
+      hexCapital: true,
+      significant: 2,
+    },
+    octal: {
+      base: 8,
+      basePrefix: "\\",
+      groupDigits: 3,
+      group: "\\",
+      paddingGroupDigits: 3,
+      significant: 3,
+    },
+    binary: {
+      base: 2,
+      basePostfix: "b",
+      groupDigits: 4,
+      group: " ",
+      paddingGroupDigits: 4,
+      significant: 4,
+    },
+    unicode: {
+      base: 16,
+      basePrefix: "U+",
+      groupDigits: 4,
+      paddingGroupDigits: 4,
+      hexCapital: true,
+      significant: 4,
+    },
+  };
+  const cases: readonly (readonly [string, readonly (readonly [string, string])[]])[] = [
+    [
+      "23",
+      [
+        ["hexBytes", "17h"],
+        ["hex0x", "0x17"],
+        ["octal", "\\027"],
+        ["binary", "0001 0111b"],
+        ["unicode", "U+0017"],
+      ],
+    ],
+    [
+      "234",
+      [
+        ["hexBytes", "EAh"],
+        ["hex0x", "0xEA"],
+        ["octal", "\\352"],
+        ["binary", "1110 1010b"],
+        ["unicode", "U+00EA"],
+      ],
+    ],
+    [
+      "23456",
+      [
+        ["hexBytes", "5Bh A0h"],
+        ["hex0x", "0x5B 0xA0"],
+        ["octal", "\\055\\640"],
+        ["binary", "0101 1011 1010 0000b"],
+        ["unicode", "U+5BA0"],
+      ],
+    ],
+    [
+      "123456",
+      [
+        ["hexBytes", "01h E2h 40h"],
+        ["hex0x", "0x01 0xE2 0x40"],
+        ["octal", "\\361\\100"],
+        ["binary", "0001 1110 0010 0100 0000b"],
+        ["unicode", "U+0001,E240"],
+      ],
+    ],
+  ];
+
+  it.each(cases)("renders %s with exact converted digits", (value, rows) => {
+    for (const [profile, expected] of rows) {
+      const options = profiles[profile];
+      if (options === undefined) throw new Error("unknown profile");
+      const format = resolveNumberFormat({ options }, "asciimath");
+      if (format === null) throw new Error("expected an active formatter");
+      expect(applyNumberFormat(value, format)).toBe(expected);
+    }
+  });
+});
+
 describe("option validation", () => {
   const refuses = (formatter: FormatterOptions, pattern: RegExp) => {
     expect(() => resolveNumberFormat(formatter, "asciimath")).toThrow(RenderError);
@@ -368,10 +468,20 @@ describe("option validation", () => {
     }
   });
 
-  it("refuses paddingDigits and paddingGroupDigits together, by key presence", () => {
-    // The gem raises ConfigurationError (conflicting_formatter_options) when both keys exist.
+  it("refuses differing paddingDigits and paddingGroupDigits widths", () => {
+    // The gem raises ConfigurationError (conflicting_formatter_options) when
+    // the two widths are supplied but do not state the same positive width.
     refuses({ options: { paddingDigits: 3, paddingGroupDigits: 2 } }, /cannot be used together/);
     refuses({ options: { paddingDigits: 0, paddingGroupDigits: 0 } }, /cannot be used together/);
+  });
+
+  it("accepts equal positive padding widths and pads to the group multiple", () => {
+    const format = resolveNumberFormat(
+      { options: { paddingDigits: 2, paddingGroupDigits: 2, groupDigits: 2, group: " " } },
+      "asciimath",
+    );
+    if (format === null) throw new Error("expected an active formatter");
+    expect(applyNumberFormat("12345", format)).toBe("01 23 45");
   });
 
   it("refuses a non-string padding and number sign", () => {

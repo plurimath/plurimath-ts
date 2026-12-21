@@ -45,11 +45,12 @@ export interface IntegerFormat {
 
 /** `Integer#padding_target_width` (`integer.rb:59`). */
 function paddingTargetWidth(length: number, format: IntegerFormat): number {
-  if (format.paddingDigits > 0) return format.paddingDigits;
-  if (format.paddingGroupDigits <= 0) return length;
+  let width = length;
+  if (format.paddingDigits > 0) width = Math.max(width, format.paddingDigits);
+  if (format.paddingGroupDigits <= 0) return width;
 
-  const remainder = length % format.paddingGroupDigits;
-  return remainder === 0 ? length : length + format.paddingGroupDigits - remainder;
+  const remainder = width % format.paddingGroupDigits;
+  return remainder === 0 ? width : width + format.paddingGroupDigits - remainder;
 }
 
 /** `Integer#pad_integer` — left-pad with the padding character up to the target width. */

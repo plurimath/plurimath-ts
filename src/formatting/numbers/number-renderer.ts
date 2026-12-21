@@ -36,6 +36,8 @@ export interface NumericOptions extends IntegerFormat, FractionFormat {
   /** The explicit `precision` (keyword or `options[:precision]`); `null` leaves it to `resolvePrecision`. */
   readonly precision: number | null;
   readonly significant: number;
+  /** `significant` after integer padding takes precedence (0 when padded). */
+  readonly effectiveSignificant: number;
   readonly numberSign: string | null;
 }
 
@@ -63,8 +65,8 @@ export function formatParts(
     integerDigits: numberToBase(current.integerDigits, baseNotation.base),
   });
   current = applyFraction(current, precision, options);
-  if (options.significant > 0) {
-    current = applySignificant(current, options.significant, baseNotation.base);
+  if (options.effectiveSignificant > 0) {
+    current = applySignificant(current, options.effectiveSignificant, baseNotation.base);
   }
 
   return {
@@ -85,7 +87,7 @@ export function formatNumber(raw: string, options: NumericOptions): FormattedNum
   const source = new Source(raw);
   const precision = resolvePrecision(source, options.precision, {
     base: options.baseNotation.base,
-    significant: options.significant,
+    significant: options.effectiveSignificant,
   });
   // `Source#to_parts` gets `decimal_precision_for(precision)`: nil (no truncation) for another base.
   const parts = source.toParts(isDefaultBase(options.baseNotation) ? precision : null);

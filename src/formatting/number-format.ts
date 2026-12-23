@@ -111,7 +111,7 @@ const DEFAULT_GROUP_MARKER = ",";
  * the base one (`fraction_group`/`fraction_group_digits` have no `FormatOptions`
  * fallback of their own).
  */
-const DEFAULTS_LAYER_KEYS = [
+export const DEFAULTS_LAYER_KEYS = [
   "fractionGroupDigits",
   "fractionGroup",
   "exponentSign",

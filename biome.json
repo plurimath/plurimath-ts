@@ -25,6 +25,7 @@
       "!src/evaluation/quantity-wasm",
       "!assets/wasm",
       "!test/fixtures/evaluation-wasm",
+      "!test/fixtures/number-formatter/number-formatter.json",
       "!test/formats/unitsml/probe-fixtures.json",
       "!test/formats/unicodemath/completion-fixtures.json",
       "!test/formats/unicodemath/unreached-fixtures.json",

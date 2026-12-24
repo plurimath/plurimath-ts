@@ -42,16 +42,16 @@ const server = createServer((req, res) => {
     }
     if (url.pathname.startsWith("/sdk/")) file = resolve(sdk, url.pathname.slice(5));
     else if (url.pathname.startsWith("/main/"))
-      file = resolve(repo + "/dist", url.pathname.slice(6));
+      file = resolve(`${repo}/dist`, url.pathname.slice(6));
     else if (url.pathname.startsWith("/artifact/"))
-      file = resolve(repo + "/assets/html", url.pathname.slice(10));
+      file = resolve(`${repo}/assets/html`, url.pathname.slice(10));
     else if (url.pathname === "/cases.json")
-      file = repo + "/test/formats/html/initialized-source.json";
+      file = `${repo}/test/formats/html/initialized-source.json`;
     else if (url.pathname === "/locale-cases.json")
-      file = repo + "/test/formats/html/model-fixtures.json";
+      file = `${repo}/test/formats/html/model-fixtures.json`;
     if (
       !file ||
-      ![repo + "/dist/", repo + "/assets/html/", repo + "/test/formats/html/", sdk + "/"].some(
+      ![`${repo}/dist/`, `${repo}/assets/html/`, `${repo}/test/formats/html/`, `${sdk}/`].some(
         (prefix) => file.startsWith(prefix),
       )
     )
@@ -96,7 +96,7 @@ try {
   let debugPort;
   while (Date.now() < deadline) {
     try {
-      debugPort = readFileSync(profile + "/DevToolsActivePort", "utf8").split("\n")[0];
+      debugPort = readFileSync(`${profile}/DevToolsActivePort`, "utf8").split("\n")[0];
       break;
     } catch {}
     await delay(100);
@@ -181,5 +181,5 @@ try {
   ws?.close();
   chrome.kill("SIGTERM");
   server.close();
-  if (report) writeFileSync(report + ".stderr", stderr);
+  if (report) writeFileSync(`${report}.stderr`, stderr);
 }

@@ -233,11 +233,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 603,
-    "equal": 538,
-    "differing": 60,
+    "equal": 537,
+    "differing": 61,
     "unsupported": 5,
     "kinds": {
-      "facade": [287, 227, 60, 0],
+      "facade": [287, 226, 61, 0],
       "model-roundtrip": [302, 297, 0, 5],
       "rejection": [14, 14, 0, 0]
     },
@@ -263,6 +263,7 @@
       "mathml-fences-026": "asciimath bytes differ; latex bytes differ",
       "mathml-fractions-002": "asciimath bytes differ; latex bytes differ",
       "mathml-fractions-003": "asciimath bytes differ; latex bytes differ",
+    "mathml-layout-011": "mathml bytes differ",
       "mathml-over-under-002": "omml bytes differ",
       "mathml-over-under-003": "omml bytes differ",
       "mathml-over-under-004": "omml bytes differ",

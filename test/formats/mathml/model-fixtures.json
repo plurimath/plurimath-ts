@@ -4823,6 +4823,10 @@
                   {
                     "class": "Math::Function::Mpadded",
                     "fields": {
+                      "options": {
+                        "lspace": "0.2em",
+                        "voffset": "0.3ex"
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Symbol",
                         "fields": {

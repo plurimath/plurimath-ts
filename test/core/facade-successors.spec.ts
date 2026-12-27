@@ -136,8 +136,9 @@ describe("the facade successor pin", () => {
       "writer-omml-conformance-v2",
       "writer-escaped-brace-v2",
       "writer-text-entities-v1",
+      "reader-mpadded-spacing-v1",
     ]);
-    expect(pin.testsuiteCommit).toBe("f3a88fd79be8b3dc33c3fd0cec8d25c653f1cc89");
+    expect(pin.testsuiteCommit).toBe("d1cc2dcff20c017bb68ea057b107d5a8f2ecc7af");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }
@@ -165,13 +166,14 @@ describe("the facade successor pin", () => {
 describe("the selected profiles, against the pinned corpus", () => {
   const selection = selectFacadeSuccessors(loadPinnedCorpus());
 
-  it("supersede 97 corpus rows and name 87 renderer rows and one observation they do not replay", () => {
+  it("supersede 98 corpus rows and name 87 renderer rows and one observation they do not replay", () => {
     expect(selection.profiles).toStrictEqual([
       "writer-omml-conformance-v2",
       "writer-escaped-brace-v2",
       "writer-text-entities-v1",
+      "reader-mpadded-spacing-v1",
     ]);
-    expect(selection.byFrozenId.size).toBe(97);
+    expect(selection.byFrozenId.size).toBe(98);
     expect(selection.rendererRows).toHaveLength(87);
     expect(selection.observationRows).toStrictEqual([
       "mathml-authored-parser-115-writer-text-entities-v1",
@@ -192,7 +194,7 @@ describe("the selected profiles, against the pinned corpus", () => {
     const five = ["asciimath", "html", "mathml", "omml", "unicodemath"];
     const text = ["asciimath", "latex"];
     const widened = ["asciimath", "latex", "omml"];
-    const tally = { conformance: 0, widened: 0, text: 0, escaped: 0 };
+    const tally = { conformance: 0, widened: 0, text: 0, escaped: 0, mpadded: 0 };
     for (const [id, successor] of selection.byFrozenId) {
       const entry = frozen.get(id);
       if (entry === undefined) throw new Error(`${id}: not a frozen row`);
@@ -210,6 +212,11 @@ describe("the selected profiles, against the pinned corpus", () => {
       if (escaped) {
         expect(changed, id).toStrictEqual(five);
         tally.escaped += 1;
+      } else if (successor.profile === "reader-mpadded-spacing-v1") {
+        // The reader change moves the model and the mathml target alone.
+        expect(id).toBe("mathml-layout-011");
+        expect(changed, id).toStrictEqual(["mathml"]);
+        tally.mpadded += 1;
       } else if (successor.profile === "writer-text-entities-v1") {
         expect(changed, id).toStrictEqual(text);
         tally.text += 1;
@@ -221,7 +228,7 @@ describe("the selected profiles, against the pinned corpus", () => {
         tally.conformance += 1;
       }
     }
-    expect(tally).toStrictEqual({ conformance: 57, widened: 4, text: 35, escaped: 1 });
+    expect(tally).toStrictEqual({ conformance: 57, widened: 4, text: 35, escaped: 1, mpadded: 1 });
   });
 
   it("carries a reader change's model, and only a reader change's", () => {
@@ -237,8 +244,13 @@ describe("the selected profiles, against the pinned corpus", () => {
     if (fenced === undefined) throw new Error("the model holds no fence");
     expect(fenced.fields.parameter_one?.class).toBe("Math::Symbols::Paren::Lcurly");
     expect(fenced.fields.parameter_three?.class).toBe("Math::Symbols::Paren::Rcurly");
+    const mpadded = selection.byFrozenId.get("mathml-layout-011");
+    if (mpadded?.model === undefined) throw new Error("the mpadded successor carries no model");
+    expect(JSON.stringify(mpadded.model)).toContain('"lspace":"0.2em"');
     for (const [id, successor] of selection.byFrozenId) {
-      if (id !== "latex-fence-curly-escaped") expect(successor.model).toBeUndefined();
+      if (id !== "latex-fence-curly-escaped" && id !== "mathml-layout-011") {
+        expect(successor.model).toBeUndefined();
+      }
     }
   });
 

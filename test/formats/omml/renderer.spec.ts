@@ -3312,7 +3312,7 @@ describe("OMML wrappers slice", () => {
     );
     expectDirectAndInsertion(
       new MpaddedNode({ options: { arbitrary: "0" }, parameterOne: symbol() }),
-      phantomXml(['< m:val="on"/>']),
+      phantomXml(),
     );
     expectDirectAndInsertion(
       new MpaddedNode({ options: { height: "0", depth: "2" }, parameterOne: symbol() }),
@@ -3324,7 +3324,7 @@ describe("OMML wrappers slice", () => {
     );
     expectDirectAndInsertion(
       new MpaddedNode({ options: { height: "0", arbitrary: "0" }, parameterOne: symbol() }),
-      phantomXml(['<zeroAsc m:val="on"/>', '< m:val="on"/>']),
+      phantomXml(['<zeroAsc m:val="on"/>']),
     );
     expectDirectAndInsertion(
       new MpaddedNode({

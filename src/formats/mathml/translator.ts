@@ -1376,7 +1376,7 @@ function rubyInsert(values: unknown[], index: number, item: unknown): void {
 
 function mpaddedToMpadded(node: MmlNode): Draft {
   const options: Record<string, unknown> = {};
-  for (const name of ["height", "depth", "width"]) {
+  for (const name of ["height", "depth", "width", "lspace", "rspace", "voffset"]) {
     const value = attr(node, name);
     if (value !== null) options[name] = value;
   }

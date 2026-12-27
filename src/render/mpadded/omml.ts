@@ -30,7 +30,10 @@ export function renderMpadded(node: NodeOf<"mpadded">, context: RenderContext): 
       );
     }
     if (!/[1-9]/.test(value) && /\d/.test(value)) {
-      properties.append(new XmlElement(ZERO_TAGS[name] ?? "").setAttribute("m:val", "on"));
+      // Only the three metrics carry a zero tag: Mpadded#phant_pr skips a
+      // key ZERO_TAGS does not name (lspace, rspace, voffset).
+      const tag = ZERO_TAGS[name];
+      if (tag !== undefined) properties.append(new XmlElement(tag).setAttribute("m:val", "on"));
     }
   }
 

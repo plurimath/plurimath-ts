@@ -3333,6 +3333,13 @@ describe("OMML wrappers slice", () => {
       }),
       phantomXml(),
     );
+    expectDirectAndInsertion(
+      new MpaddedNode({
+        options: { arbitrary: 0, phantom: true },
+        parameterOne: symbol(),
+      }),
+      phantomXml(),
+    );
   });
 
   it("pins Color's arbitrary node option, call option, and nested Formula child", () => {
@@ -3441,7 +3448,7 @@ describe("OMML wrappers slice", () => {
       {
         kind: "mpadded",
         message:
-          "mpadded.options.height: holds a number — the gem sends match? to every option value and raises NoMethodError here",
+          "mpadded.options.height: holds a number — the gem sends match? to a metric's value and raises NoMethodError here",
       },
     );
     expectRefusal(

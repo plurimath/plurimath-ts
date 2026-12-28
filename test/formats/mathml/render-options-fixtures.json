@@ -3,8 +3,8 @@
   "schema": "plurimath-corpus/render-options/1",
   "format": "mathml",
   "caseCount": 913,
-  "renderedCount": 849,
-  "raisedCount": 64,
+  "renderedCount": 868,
+  "raisedCount": 45,
   "cases": [
     {
       "id": "line-break-001",
@@ -44842,8 +44842,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-13",
@@ -44883,8 +44882,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-16",
@@ -44924,8 +44922,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-17",
@@ -44965,8 +44962,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-20",
@@ -45006,8 +45002,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-24",
@@ -45047,8 +45042,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-28",
@@ -45088,8 +45082,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-29",
@@ -45129,8 +45122,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-32",
@@ -45210,8 +45202,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper--3",
@@ -45251,8 +45242,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-str-13",
@@ -45292,8 +45282,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-str-1abc",
@@ -45413,8 +45402,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-str-1__6",
@@ -45534,8 +45522,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-str-0d17",
@@ -45575,8 +45562,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-str-9_007_199_254_740_993",
@@ -45697,8 +45683,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-nil",
@@ -45942,8 +45927,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-17-undover",
@@ -45984,8 +45968,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-20-undover",
@@ -46026,8 +46009,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-nolower-noupper-29-undover",
@@ -46068,8 +46050,7 @@
         }
       },
       "options": {},
-      "raises": "Plurimath::Math::ParseError",
-      "raisedIn": "render"
+      "expected": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
     },
     {
       "id": "nary-mask-key-absent",

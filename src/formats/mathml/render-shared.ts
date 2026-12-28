@@ -621,8 +621,8 @@ function maskOptions(mask: bigint): string[] {
 }
 
 /**
- * `Core#masked_tag` (core.rb:502-541) as `Nary#to_mathml_without_math_tag`
- * (nary.rb:56) uses it: `masked_tag(subsup_tag) if self.options[:mask]` — the
+ * `Core#masked_tag` (core.rb:741-781) as `Nary#to_mathml_without_math_tag`
+ * (nary.rb:60) uses it: `masked_tag(subsup_tag) if self.options[:mask]` — the
  * return value is DISCARDED, so only what the method does to the tag IN PLACE
  * reaches the document. That is the tag's name and node list:
  *
@@ -643,10 +643,13 @@ function maskOptions(mask: bigint): string[] {
  * `returnRebuiltTag`; its caller supplies Core's literal parameter-two/three
  * nil tests rather than treating them as semantic lower/upper limits.
  *
- * Every place the gem would carry a Ruby `nil` in a node list (`Array#insert`
- * past the end pads with one, and a swap of a missing child is one) is a place
- * it raises: measured for a bare `Nary` (no limit slots) under masks 16, 13
- * and 3. Those refuse here as a `RenderError` naming the mask.
+ * The insert and the swap follow the Ruby Array semantics the Moxml-era
+ * gem runs: `Array#insert` past the end pads with `nil` and
+ * `XmlNode#replace_nodes` drops `nil`, so a placeholder on a shorter node
+ * list lands at its end and a swap of a missing child drops that slot
+ * (`Core#set_place_holder`, `Core#change_power_base_values`). Only the
+ * `upper_limit_as_super_script` read of a missing second child still
+ * refuses, because the gem raises there.
  *
  * The tag is returned as a new element because `XmlElement.name` is read-only.
  */
@@ -664,8 +667,9 @@ export function maskedNaryScript(
   const refuse = (why: string): RenderError =>
     new RenderError(`${at}: ${why} — the gem raises on the nil it would carry`, FORMAT, kind);
   const insertPlaceholder = (index: number): void => {
-    if (index > nodes.length) throw refuse(`the placeholder goes at index ${index}, past the end`);
-    nodes.splice(index, 0, new XmlElement("mo").append("&#x2b1a;"));
+    // Ruby Array#insert past the end pads with nil, which
+    // XmlNode#replace_nodes drops: the placeholder lands at the end.
+    nodes.splice(Math.min(index, nodes.length), 0, new XmlElement("mo").append("&#x2b1a;"));
   };
   if (options.includes("show_up_limit_place_holder") && slots.upperIsNil) {
     name = name === "msub" ? "msubsup" : "munderover";
@@ -676,11 +680,12 @@ export function maskedNaryScript(
     insertPlaceholder(1);
   }
   if (options.includes("limits_opposite") && (name === "munderover" || name === "msubsup")) {
-    const [first, second, third] = nodes;
-    if (first === undefined || second === undefined || third === undefined) {
-      throw refuse("limits_opposite swaps three children and one is missing");
-    }
-    nodes.splice(0, nodes.length, first, third, second);
+    // Core#change_power_base_values reorders [0, 2, 1]; an index the node
+    // lacks reads nil, and XmlNode#replace_nodes drops nil.
+    const reordered = [nodes[0], nodes[2], nodes[1]].filter(
+      (child): child is XmlChild => child !== undefined,
+    );
+    nodes.splice(0, nodes.length, ...reordered);
   }
   if (options.includes("limits_under_over")) {
     name = UNDER_OVER_NAMES.get(name) ?? name;

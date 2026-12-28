@@ -21,19 +21,21 @@ export function renderMpadded(node: NodeOf<"mpadded">, context: RenderContext): 
   const options = node.options ?? {};
   assertReproducibleRubyHashOrder(options, FORMAT, node.kind, "mpadded.options");
   for (const [name, value] of Object.entries(options)) {
+    // Only the three metrics carry a zero tag: Mpadded#phant_pr skips a key
+    // ZERO_TAGS does not name (lspace, rspace, voffset) before it sends
+    // match? to the value.
+    const tag = ZERO_TAGS[name];
+    if (tag === undefined) continue;
     if (typeof value !== "string") {
       throw new RenderError(
         `mpadded.options.${name}: holds ${describeSlot(value)} — the gem sends match? ` +
-          "to every option value and raises NoMethodError here",
+          "to a metric's value and raises NoMethodError here",
         FORMAT,
         node.kind,
       );
     }
     if (!/[1-9]/.test(value) && /\d/.test(value)) {
-      // Only the three metrics carry a zero tag: Mpadded#phant_pr skips a
-      // key ZERO_TAGS does not name (lspace, rspace, voffset).
-      const tag = ZERO_TAGS[name];
-      if (tag !== undefined) properties.append(new XmlElement(tag).setAttribute("m:val", "on"));
+      properties.append(new XmlElement(tag).setAttribute("m:val", "on"));
     }
   }
 

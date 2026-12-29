@@ -914,6 +914,7 @@ export interface FormulaInit {
   readonly displaystyle?: boolean | undefined;
   readonly inputString?: string | null | undefined;
   readonly leftRightWrapper?: boolean | undefined;
+  readonly options?: NodeOptions | null | undefined;
   readonly value?: NodeSequence | null | undefined;
 }
 
@@ -930,6 +931,7 @@ export class FormulaNode extends NodeBase {
   readonly displaystyle: boolean;
   readonly inputString: string | null | undefined;
   readonly leftRightWrapper: boolean;
+  readonly options: NodeOptions | undefined;
   readonly value: NodeSequence | null;
 
   constructor(init: FormulaInit = {}) {
@@ -942,6 +944,7 @@ export class FormulaNode extends NodeBase {
     // here even though the corpus shows them on a parsed formula.
     this.inputString = init.inputString;
     this.leftRightWrapper = init.leftRightWrapper ?? true;
+    this.options = copyOptions(init.options);
     this.value = assignedSequence(init.value, []);
   }
 }
@@ -1695,6 +1698,7 @@ export interface UnaryFunctionInit {
   /** Ruby class basename under `Math::Function` (48 aliased classes share this shape). */
   readonly name: string;
   readonly hideFunctionName?: boolean | undefined;
+  readonly options?: NodeOptions | null | undefined;
   readonly parameterOne?: NodeParameter | undefined;
 }
 
@@ -1711,6 +1715,7 @@ export class UnaryFunctionNode extends NodeBase {
   readonly kind = "unaryFunction" as const;
   readonly name: string;
   readonly hideFunctionName: boolean | undefined;
+  readonly options: NodeOptions | undefined;
   readonly parameterOne: NodeParameter;
 
   constructor(init: UnaryFunctionInit) {
@@ -1718,6 +1723,7 @@ export class UnaryFunctionNode extends NodeBase {
     const alias = aliasDefaults("unaryFunction", init.name);
     this.name = init.name;
     this.hideFunctionName = init.hideFunctionName;
+    this.options = copyOptions(init.options);
     this.parameterOne = assignedParameter(
       init.parameterOne,
       aliasFallback(alias.parameterOne, null),

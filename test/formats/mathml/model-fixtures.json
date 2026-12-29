@@ -347,6 +347,9 @@
                       {
                         "class": "Math::Function::Scarries",
                         "fields": {
+                          "options": {
+                            "location": "nw"
+                          },
                           "parameter_one": {
                             "class": "Math::Number",
                             "fields": {
@@ -537,6 +540,9 @@
                       {
                         "class": "Math::Function::Msline",
                         "fields": {
+                          "options": {
+                            "length": 1
+                          },
                           "parameter_one": null
                         }
                       },
@@ -582,6 +588,9 @@
                       {
                         "class": "Math::Function::Msline",
                         "fields": {
+                          "options": {
+                            "length": 6
+                          },
                           "parameter_one": null
                         }
                       },
@@ -636,6 +645,9 @@
                       {
                         "class": "Math::Function::Msline",
                         "fields": {
+                          "options": {
+                            "length": 6
+                          },
                           "parameter_one": null
                         }
                       }
@@ -8369,6 +8381,9 @@
                       {
                         "class": "Math::Function::Msgroup",
                         "fields": {
+                          "options": {
+                            "shift": 1
+                          },
                           "parameter_one": [
                             {
                               "class": "Math::Number",
@@ -8542,6 +8557,9 @@
                       {
                         "class": "Math::Function::Scarries",
                         "fields": {
+                          "options": {
+                            "position": 2
+                          },
                           "parameter_one": {
                             "class": "Math::Formula",
                             "fields": {
@@ -8601,6 +8619,9 @@
                       {
                         "class": "Math::Function::Msgroup",
                         "fields": {
+                          "options": {
+                            "shift": 1
+                          },
                           "parameter_one": [
                             {
                               "class": "Math::Number",
@@ -8634,6 +8655,9 @@
                               "fields": {
                                 "displaystyle": true,
                                 "left_right_wrapper": true,
+                                "options": {
+                                  "position": 1
+                                },
                                 "value": [
                                   {
                                     "class": "Math::Number",
@@ -8720,6 +8744,10 @@
                   {
                     "class": "Math::Function::Msgroup",
                     "fields": {
+                      "options": {
+                        "position": 2,
+                        "shift": -1
+                      },
                       "parameter_one": [
                         {
                           "class": "Math::Function::Msgroup",
@@ -8737,6 +8765,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 2
+                                  },
                                   "parameter_one": null
                                 }
                               }
@@ -8768,6 +8799,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 2
+                                  },
                                   "parameter_one": null
                                 }
                               }
@@ -8799,6 +8833,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 2
+                                  },
                                   "parameter_one": null
                                 }
                               },
@@ -8817,6 +8854,9 @@
                         {
                           "class": "Math::Function::Msgroup",
                           "fields": {
+                            "options": {
+                              "position": -1
+                            },
                             "parameter_one": [
                               {
                                 "class": "Math::Number",
@@ -8830,6 +8870,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 3
+                                  },
                                   "parameter_one": null
                                 }
                               },
@@ -8900,6 +8943,10 @@
                   {
                     "class": "Math::Function::Msgroup",
                     "fields": {
+                      "options": {
+                        "position": 2,
+                        "shift": -1
+                      },
                       "parameter_one": [
                         {
                           "class": "Math::Function::Msgroup",
@@ -8917,6 +8964,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 2
+                                  },
                                   "parameter_one": null
                                 }
                               }
@@ -8948,6 +8998,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 2
+                                  },
                                   "parameter_one": null
                                 }
                               }
@@ -8979,6 +9032,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 2
+                                  },
                                   "parameter_one": null
                                 }
                               },
@@ -8997,6 +9053,9 @@
                         {
                           "class": "Math::Function::Msgroup",
                           "fields": {
+                            "options": {
+                              "position": -1
+                            },
                             "parameter_one": [
                               {
                                 "class": "Math::Number",
@@ -9010,6 +9069,9 @@
                               {
                                 "class": "Math::Function::Msline",
                                 "fields": {
+                                  "options": {
+                                    "length": 3
+                                  },
                                   "parameter_one": null
                                 }
                               },

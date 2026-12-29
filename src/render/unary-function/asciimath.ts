@@ -189,8 +189,9 @@ export function renderUnaryFunction(
       // unrendered.
       return mglyphAlt(node.parameterOne, node.kind);
     case "Ms":
-      // `ms.rb:9-11`: `"\"“#{parameter_one}”\""` — the slot interpolated RAW.
-      return `"“${msValue(node.parameterOne, node.kind)}”"`;
+      // `ms.rb:9-11`: `"\"#{lquote}#{parameter_one}#{rquote}\""` — the slot
+      // interpolated RAW between the authored quotes (typographic by default).
+      return `"${msQuote(node, "lquote", "“")}${msValue(node.parameterOne, node.kind)}${msQuote(node, "rquote", "”")}"`;
     default:
       if (!MEASURED_UNARY_NAMES.has(name)) throw unreachableName(node.kind, name);
       return renderUnaryDefault(name.toLowerCase(), node.parameterOne, context);
@@ -315,6 +316,18 @@ function mglyphAlt(value: NodeParameter | undefined, kind: string): string {
       "and only a string is measured",
     FORMAT,
     kind,
+  );
+}
+
+/** The authored MathML quote when the model carries one, the default otherwise. */
+function msQuote(node: NodeOf<"unaryFunction">, key: string, fallback: string): string {
+  const value = node.options?.[key];
+  if (value === undefined || value === null) return fallback;
+  if (typeof value === "string") return value;
+  throw new RenderError(
+    `ms.options.${key}: is ${describeSlot(value)} — only a string is measured`,
+    FORMAT,
+    node.kind,
   );
 }
 

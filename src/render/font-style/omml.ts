@@ -75,7 +75,11 @@ export function renderFontStyle(node: NodeOf<"fontStyle">, context: RenderContex
         : parameter.kind === "unaryFunction" && parameter.name === "Mbox"
           ? [renderTextElement(new TextNode({ parameterOne: parameter.parameterOne ?? "" }))]
           : parameter.kind === "unaryFunction" && parameter.name === "Ms"
-            ? [textElement(`“${msLiteral(parameter.parameterOne, node.kind)}”`)]
+            ? [
+                textElement(
+                  `${msQuote(parameter, "lquote", "“")}${msLiteral(parameter.parameterOne, node.kind)}${msQuote(parameter, "rquote", "”")}`,
+                ),
+              ]
             : context.render(parameter);
   const children = flattenRendered(child);
   if (children.length === 0) return styledRun(properties);
@@ -83,6 +87,18 @@ export function renderFontStyle(node: NodeOf<"fontStyle">, context: RenderContex
     return styledRun(properties).append(children);
   }
   return children.map((value) => styleRendered(value, properties));
+}
+
+/** The authored MathML quote when the model carries one, the default otherwise. */
+function msQuote(node: NodeOf<"unaryFunction">, key: string, fallback: string): string {
+  const value = node.options?.[key];
+  if (value === undefined || value === null) return fallback;
+  if (typeof value === "string") return value;
+  throw new RenderError(
+    `ms.options.${key}: is ${describeSlot(value)} — only a string is measured`,
+    FORMAT,
+    node.kind,
+  );
 }
 
 /** The raw interpolation of an ms literal, as `ms.rb` writes it. */

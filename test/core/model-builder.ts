@@ -268,6 +268,13 @@ export function buildNode(
 
   const fieldNames = new Map(spec.fields);
   for (const [rubyField, value] of Object.entries(model.fields)) {
+    // The reader's option carrier on the aliased unary functions and Formula:
+    // the census predates the option, and the model carries it only when the
+    // source authored one.
+    if (rubyField === "options" && (kind === "unaryFunction" || kind === "formula")) {
+      init.options = buildValue(value, aliases);
+      continue;
+    }
     const tsField = fieldNames.get(rubyField);
     if (tsField === undefined) throw new Error(`${model.class} has no field ${rubyField}`);
     init[tsField] = buildValue(value, aliases);

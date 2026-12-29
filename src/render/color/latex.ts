@@ -51,6 +51,14 @@ export function renderColor(node: NodeOf<"color">, context: RenderContext): stri
       ? ""
       : stripRubyWhitespace(s(colorAsciimathValue(node.parameterOne, "color.parameterOne", true)));
   const two = nilSafe(node.parameterTwo, context, "color.parameterTwo");
+  // A background colour is spelled as a LaTeX colorbox (`Color#to_latex`).
+  if (
+    node.options?.backgroundcolor !== null &&
+    node.options?.backgroundcolor !== undefined &&
+    node.options?.backgroundcolor !== false
+  ) {
+    return `\\colorbox{${one}}{${two}}`;
+  }
   return `{\\color{${one}} ${two}}`;
 }
 

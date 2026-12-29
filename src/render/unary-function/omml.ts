@@ -160,8 +160,13 @@ export function renderUnaryFunction(
       return plainRun("&#8203;");
     case "Ms":
       // `ms.rb:16-18`: a plain run around the literal — ECMA-376 has no bare
-      // `m:t` — the slot interpolated raw, like the ascii/latex twins.
-      return [styledRun(`“${msValue(node.parameterOne, node.kind)}”`)];
+      // `m:t` — the slot interpolated raw between the authored quotes
+      // (typographic by default), like the ascii/latex twins.
+      return [
+        styledRun(
+          `${msQuote(node, "lquote", "“")}${msValue(node.parameterOne, node.kind)}${msQuote(node, "rquote", "”")}`,
+        ),
+      ];
     default:
       if (OMML_BASE_UNARY_CLASSES.has(node.name)) {
         return renderUnaryCarrier(node, context, node.name.toLowerCase());
@@ -447,6 +452,18 @@ function renderMglyph(value: NodeParameter | undefined, kind: string): OmmlRende
     ? mglyphAltToS(record.alt)
     : `&#x${index.toString(16).toUpperCase()};`;
   return [plainRun(text)];
+}
+
+/** The authored MathML quote when the model carries one, the default otherwise. */
+function msQuote(node: NodeOf<"unaryFunction">, key: string, fallback: string): string {
+  const value = node.options?.[key];
+  if (value === undefined || value === null) return fallback;
+  if (typeof value === "string") return value;
+  throw new RenderError(
+    `ms.options.${key}: is ${describeSlot(value)} — only a string is measured`,
+    FORMAT,
+    node.kind,
+  );
 }
 
 /** `ms.rb:13-15`/`ms.rb:16-18`: the slot interpolated raw; only nil and a string are measured. */

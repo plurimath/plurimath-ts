@@ -627,12 +627,21 @@ function attachPostscripts(base: DraftValue, subs: DraftValue[], sups: DraftValu
 
 /**
  * `build_annotation_entries`: `annotation.respond_to?(:value) ? annotation.value
- * : annotation.to_s`. An `annotation-xml` has no `value`, so the gem records
- * `Object#to_s` — `#<Mml::V4::AnnotationXml:0x...>`, an address that changes
- * every run. The port records the same text without the address (TODO.plan/
- * deferred.md, "MathML input records annotation-xml as an object address").
+ * : annotation.to_s`. An `annotation-xml` has no `value`; the gem reads its
+ * mixed content as text (plurimath#807): child elements contribute their own
+ * text and whitespace-only text is skipped.
  */
-export const ANNOTATION_XML_TO_S = "#<Mml::V4::AnnotationXml>";
+function annotationXmlText(node: MmlNode): string {
+  let text = "";
+  for (const child of node.children) {
+    if (isText(child)) {
+      if (rubyStrip(child) !== "") text += child;
+    } else {
+      text += annotationXmlText(child);
+    }
+  }
+  return text;
+}
 
 function buildAnnotationEntries(
   entries: readonly MmlNode[],
@@ -641,7 +650,9 @@ function buildAnnotationEntries(
   return entries.map((annotation) => ({
     [tag]: [
       newSymbol(
-        annotation.kind === "AnnotationXml" ? ANNOTATION_XML_TO_S : (annotation.value ?? null),
+        annotation.kind === "AnnotationXml"
+          ? annotationXmlText(annotation)
+          : (annotation.value ?? null),
       ),
     ],
   }));

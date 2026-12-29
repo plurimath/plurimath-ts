@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { normalize, ParseError } from "../../../src/core/index";
+import { type NormalizedNode, normalize, ParseError } from "../../../src/core/index";
 import {
   MATHML_INPUT_DIFFERENCES,
   type MmlNode,
@@ -14,7 +14,6 @@ import {
   parseMml,
 } from "../../../src/formats/mathml/mml";
 import { parseMathml } from "../../../src/formats/mathml/parser";
-import { ANNOTATION_XML_TO_S } from "../../../src/formats/mathml/translator";
 
 const NS = 'xmlns="http://www.w3.org/1998/Math/MathML"';
 
@@ -82,13 +81,21 @@ describe("the documented differences", () => {
 });
 
 describe("annotation-xml inside semantics", () => {
-  it("records the gem's to_s text without the object address", () => {
+  it("records its content as text, not an object address", () => {
     const model = normalize(
       parseMathml(
-        `<math ${NS}><semantics><mi>x</mi><annotation-xml><ci>x</ci></annotation-xml></semantics></math>`,
+        `<math ${NS}><semantics><mi>x</mi><annotation-xml encoding="MathML-Content">\n` +
+          `  <mrow>\n    <mi>a</mi>\n    <mo>+</mo>\n    <mn>1</mn>\n  </mrow>\n` +
+          `</annotation-xml></semantics></math>`,
       ),
     );
-    expect(JSON.stringify(model)).toContain(JSON.stringify(ANNOTATION_XML_TO_S));
+    const semantics = (model.fields.value as NormalizedNode[])[0] as NormalizedNode;
+    expect(semantics.class).toBe("Math::Function::Semantics");
+    expect(semantics.fields.parameter_two).toStrictEqual([
+      {
+        "annotation-xml": [{ class: "Math::Symbols::Symbol", fields: { value: "a+1" } }],
+      },
+    ]);
   });
 });
 

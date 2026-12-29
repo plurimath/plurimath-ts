@@ -101,3 +101,44 @@ describe("text cost", () => {
     expect(performance.now() - started).toBeLessThan(5000);
   });
 });
+
+describe("maction", () => {
+  const value = (inner: string) =>
+    normalize(parseMathml(`<math ${NS}>${inner}</math>`)).fields.value;
+  const child = (symbol: string) => value(`<mi>${symbol}</mi>`);
+
+  it("reads the selected child (MathML 3 §3.7.1)", () => {
+    expect(value("<maction><mi>x</mi><mi>y</mi></maction>")).toStrictEqual(child("x"));
+    expect(value('<maction selection="2"><mi>x</mi><mi>y</mi></maction>')).toStrictEqual(
+      child("y"),
+    );
+    expect(value('<maction selection=" 2 "><mi>x</mi><mi>y</mi></maction>')).toStrictEqual(
+      child("y"),
+    );
+  });
+
+  it("falls back to the first child for a non-digit or out-of-range selection", () => {
+    expect(value('<maction selection="0"><mi>x</mi><mi>y</mi></maction>')).toStrictEqual(
+      child("x"),
+    );
+    expect(value('<maction selection="99"><mi>x</mi><mi>y</mi></maction>')).toStrictEqual(
+      child("x"),
+    );
+    expect(value('<maction selection="abc"><mi>x</mi><mi>y</mi></maction>')).toStrictEqual(
+      child("x"),
+    );
+  });
+
+  it("skips alignment markers and counts text children", () => {
+    expect(
+      value('<maction selection="2"><mi>x</mi><malignmark/><mi>y</mi></maction>'),
+    ).toStrictEqual(child("y"));
+    expect(value('<maction selection="2"><mi>x</mi>tail<mi>y</mi></maction>')).toStrictEqual(
+      child("tail"),
+    );
+  });
+
+  it("yields nil for an empty maction", () => {
+    expect(value("<maction></maction>")).toStrictEqual(value(""));
+  });
+});

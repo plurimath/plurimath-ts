@@ -983,6 +983,19 @@ export function translate(node: MmlChild): DraftValue {
     }
     case "Semantics":
       return semanticsToSemantics(node);
+    case "Maction": {
+      // `maction_to_selected_child`: MathML 3 §3.7.1 — `selection` (default 1)
+      // is the 1-based index of the child shown; a value that is not all
+      // digits (after Ruby's strip), or is out of range, falls back to the
+      // first child; no children yields nil.
+      const list = contentChildren(node);
+      if (list.length === 0) return null;
+      const selection = attr(node, "selection");
+      const raw = typeof selection === "string" ? rubyStrip(selection) : "";
+      const parsed = /^[0-9]+$/.test(raw) ? Number(raw) : Number.NaN;
+      const index = parsed >= 1 && parsed <= list.length ? parsed : 1;
+      return translate(list[index - 1] as MmlChild);
+    }
     case "None":
       return null;
     case "Ms":

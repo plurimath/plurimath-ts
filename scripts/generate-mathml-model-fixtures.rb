@@ -29,9 +29,10 @@ GENERATOR_RELATIVE_PATH = "scripts/generate-mathml-model-fixtures.rb"
 # The two classes the translator dispatches on that no pinned corpus input
 # builds (measured: the corpus trees hold 42 of its 44 `when` classes).
 COVERAGE = {
-  # Outside `semantics`: inside it, `build_annotation_entries` records the
-  # annotation-xml mixed content as text (plurimath#807), so a fixture can hold
-  # it; these probes cover the element the translator drops outside semantics.
+  # Outside `semantics` only: inside it, `build_annotation_entries` records an
+  # `annotation-xml` through `Object#to_s`, an address that changes every run
+  # (TODO.plan/deferred.md, "MathML input records annotation-xml as an object
+  # address"), so no fixture can hold it.
   "annotation-xml" => [
     '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi>' \
     '<annotation-xml encoding="MathML-Content"><ci>x</ci></annotation-xml></math>',

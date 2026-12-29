@@ -987,7 +987,7 @@ line break or a second font class, gets the first style, in the gem and the port
 alike.) The port drops the stray class
 (`OMML_INPUT_DIFFERENCES`).
 
-### MathML input records `annotation-xml` as an object address
+### MathML input records `annotation-xml` as an object address (resolved)
 
 ```ruby
 Plurimath::Math.parse('<math><semantics><mi>x</mi><annotation-xml>' \
@@ -998,11 +998,12 @@ Plurimath::Math.parse('<math><semantics><mi>x</mi><annotation-xml>' \
 `build_annotation_entries` (`mathml/formula_transformation.rb`) reads
 `annotation.value`, and falls back to `annotation.to_s` for an object without
 one. `Mml::V4::AnnotationXml` has no `value`, so the model holds `Object#to_s`:
-a heap address that changes on every run. The port records
-`#<Mml::V4::AnnotationXml>` (`ANNOTATION_XML_TO_S` in
-`src/formats/mathml/translator.ts`), and the MathML model fixtures probe
-`annotation-xml` only outside `semantics`, where the translator drops it; the
-generator refuses any model that holds an object address.
+a heap address that changes on every run.
+
+Resolved in plurimath#807: the Ruby reader records the annotation-xml mixed
+content as text (child element text included, whitespace-only text skipped),
+and the port's `annotationXmlText` mirrors it. The MathML model fixtures still
+probe `annotation-xml` only outside `semantics`, where the translator drops it.
 
 ### UnicodeMath input returns a non-model tree instead of raising
 

@@ -23,6 +23,7 @@
 
 import type { NodeOptions, NodeParameter } from "../../core/index";
 import { RenderError, TextNode, THICK_RSPACE } from "../../core/index";
+import { htmlEntityToUnicode } from "../../core/nodes";
 import {
   describeSlot,
   FORMAT,
@@ -151,33 +152,40 @@ export function renderUnaryFunction(
       // `XmlHelper.update_nodes(ox_element("m#{tag}"), mathml_value(intent, options:))`
       // — `mlongdiv`/`merror`/`mscarries`, no `hide_function_name` reads at all.
       const tag = name === "Longdiv" ? "mlongdiv" : name === "Merror" ? "merror" : "mscarries";
-      return new XmlElement(tag).append(
+      const rendered = new XmlElement(tag).append(
         mathmlValue(node.parameterOne, context, `${name.toLowerCase()}.parameterOne`),
       );
+      // `scarries.rb:14-17` passes `attributes: self.options` to the element.
+      return name === "Scarries" ? applyOptionAttributes(rendered, node, "scarries") : rendered;
     }
     case "Msline":
-      // `msline.rb:11`: `ox_element("msline")` — always childless, whatever
-      // the slot holds.
-      return new XmlElement("msline");
+      // `msline.rb:11`: `xml_element("msline", attributes: self.options)` —
+      // childless, whatever the slot holds, with the geometry attributes.
+      return applyOptionAttributes(new XmlElement("msline"), node, "msline");
     case "Msgroup":
       // `msgroup.rb:18-23`: `<msgroup>` over `parameter_one.map { |object|
       // object&.to_mathml_without_math_tag(intent, options:) }` — a STRICT
       // list (`nil.map` raises), each member read WITH `&.` (a nil entry
       // drops out silently, unlike the ascii/latex twins).
-      return new XmlElement("msgroup").append(
-        renderMsgroupChildren(node.parameterOne, context, node.kind),
+      return applyOptionAttributes(
+        new XmlElement("msgroup").append(
+          renderMsgroupChildren(node.parameterOne, context, node.kind),
+        ),
+        node,
+        "msgroup",
       );
     case "Mglyph":
       // `mglyph.rb:17-19`: `ox_element("mglyph", attributes: parameter_one)` —
       // the whole options record becomes attributes, in insertion order.
       return renderMglyph(node.parameterOne, node.kind);
     case "Ms":
-      // `ms.rb:8-10`: `XmlHelper.ox_element("ms") << parameter_one` — the raw
-      // slot appended directly (no interpolation), so only a STRING answers;
-      // nil and anything else raise (measured: `Ms.new(nil).to_mathml` and
-      // `Ms.new([...]).to_mathml` both raise, unlike the ascii/latex/omml/
-      // unicodemath twins, which stringify or interpolate the slot first).
-      return renderMs(node.parameterOne, node.kind);
+      // `ms.rb:8-10`: `XmlHelper.xml_element("ms", attributes: options) <<
+      // parameter_one` — the raw slot appended directly (no interpolation), so
+      // only a STRING answers; nil and anything else raise (measured:
+      // `Ms.new(nil).to_mathml` and `Ms.new([...]).to_mathml` both raise,
+      // unlike the ascii/latex/omml/unicodemath twins, which stringify or
+      // interpolate the slot first).
+      return renderMs(node);
     default:
       if (!MEASURED_UNARY_NAMES.has(name)) throw unreachableName(node.kind, name);
       return renderUnaryMathmlDefault(
@@ -407,12 +415,45 @@ function mglyphAttributeString(value: unknown, key: string, kind: string): strin
  * an Array both raise `TypeError` in the gem (measured), which this reports
  * as the render boundary's `RenderError`.
  */
-function renderMs(value: NodeParameter | undefined, kind: string): XmlElement {
-  if (typeof value === "string") return new XmlElement("ms").append(value);
+function renderMs(node: NodeOf<"unaryFunction">): XmlElement {
+  const value = node.parameterOne;
+  if (typeof value === "string") {
+    const element = new XmlElement("ms");
+    applyOptionAttributes(element, node, "ms");
+    return element.append(value);
+  }
   throw new RenderError(
     `ms.parameterOne: is ${describeSlot(value)} — the gem appends it directly with <<, which raises ` +
       "for anything but a string",
     FORMAT,
-    kind,
+    node.kind,
   );
+}
+
+/**
+ * `XmlHelper.xml_element(tag, attributes: options)`: every option entry is an
+ * attribute, in insertion order, its value through the gem's entity decode.
+ */
+function applyOptionAttributes(
+  element: XmlElement,
+  node: NodeOf<"unaryFunction">,
+  at: string,
+): XmlElement {
+  const options = node.options;
+  if (options === undefined) return element;
+  for (const [key, value] of Object.entries(options)) {
+    let text: string;
+    if (typeof value === "string") text = htmlEntityToUnicode(value);
+    else if (typeof value === "number" || typeof value === "boolean") text = String(value);
+    else {
+      throw new RenderError(
+        `${at}.options.${key}: is ${describeSlot(value)} — only a string, integer or boolean is ` +
+          "measured as an xml_element attribute value",
+        FORMAT,
+        node.kind,
+      );
+    }
+    element.setAttribute(key, text);
+  }
+  return element;
 }

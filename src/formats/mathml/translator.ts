@@ -891,6 +891,29 @@ function attr(node: MmlNode, name: string): string | number | null {
   return node.attributes.get(name) ?? null;
 }
 
+/**
+ * Lutaml's `Integer` cast, which the mml element models use for their integer
+ * attributes: an octal spelling, a decimal or exponential float truncated, or
+ * an `Integer(value, 10)` parse; anything else is nil.
+ */
+function lutamlInteger(value: string | number | null): number | null {
+  if (value === null) return null;
+  if (typeof value === "number") return value;
+  if (/^0[0-7]+$/.test(value)) return Number.parseInt(value.slice(1), 8);
+  if (/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(value)) return Math.trunc(Number(value));
+  const parsed = /^\s*([+-]?\d+)\s*$/.exec(value);
+  return parsed === null ? null : Number.parseInt(parsed[1] as string, 10);
+}
+
+function integerOptions(node: MmlNode, names: readonly string[]): Record<string, unknown> {
+  const options: Record<string, unknown> = {};
+  for (const name of names) {
+    const value = lutamlInteger(attr(node, name));
+    if (value !== null) options[name] = value;
+  }
+  return options;
+}
+
 function children(node: MmlNode, pick = orderedChildren): Draft[] {
   return pick(node)
     .map(translate)
@@ -967,17 +990,24 @@ export function translate(node: MmlChild): DraftValue {
       return unary("Stackrel", wrapChildren(children(node)));
     case "Msrow": {
       const content = children(node);
-      return content.length === 0 ? null : newFormula(content);
+      if (content.length === 0) return null;
+      return withOptionsUnlessEmpty(newFormula(content), integerOptions(node, ["position"]));
     }
     case "Msgroup":
-      return unary(
-        "Msgroup",
-        orderedChildren(node)
-          .map((child) => (isText(child) ? newText(child) : translate(child)))
-          .filter((value): value is Draft => value !== null),
+      return withOptionsUnlessEmpty(
+        unary(
+          "Msgroup",
+          orderedChildren(node)
+            .map((child) => (isText(child) ? newText(child) : translate(child)))
+            .filter((value): value is Draft => value !== null),
+        ),
+        integerOptions(node, ["position", "shift"]),
       );
     case "Msline":
-      return unary("Msline", wrapChildren(children(node)));
+      return withOptionsUnlessEmpty(
+        unary("Msline", wrapChildren(children(node))),
+        integerOptions(node, ["position", "length"]),
+      );
     case "Mpadded":
       return mpaddedToMpadded(node);
     case "Mglyph":
@@ -1011,8 +1041,12 @@ export function translate(node: MmlChild): DraftValue {
       return null;
     case "Ms":
       return msToMs(node);
-    case "Mscarries":
-      return unary("Scarries", wrapChildren(children(node)));
+    case "Mscarries": {
+      const options = integerOptions(node, ["position"]);
+      const location = attr(node, "location");
+      if (location !== null) options.location = location;
+      return withOptionsUnlessEmpty(unary("Scarries", wrapChildren(children(node))), options);
+    }
     case "Mscarry":
     case "Annotation":
     case "AnnotationXml":
@@ -1316,17 +1350,24 @@ function mstyleToMstyle(node: MmlNode): DraftValue {
   const content = children(node);
   let contentObj = wrapChildren(content);
   const color = attr(node, "mathcolor");
+  const background = attr(node, "mathbackground");
   const variant = attr(node, "mathvariant");
   const hasColor = color !== null && color !== "";
+  const hasBackground = background !== null && background !== "";
   const hasVariant = variant !== null && variant !== "";
   if (hasColor) {
     contentObj = withOptionsUnlessEmpty(binary("Color", newText(color), contentObj), {});
+  }
+  if (hasBackground) {
+    contentObj = withOptionsUnlessEmpty(binary("Color", newText(background), contentObj), {
+      backgroundcolor: true,
+    });
   }
   if (hasVariant) {
     const font = MATHML_FONT_STYLES.get(String(variant));
     if (font !== undefined) return binaryClass(font, contentObj, variant);
   }
-  if (hasColor) return contentObj;
+  if (hasColor || hasBackground) return contentObj;
   fillTernaryThirdValues(content);
   return newFormula(content, MSTYLE, booleanToDisplaystyle(attr(node, "displaystyle")));
 }
@@ -1461,7 +1502,12 @@ function msToMs(node: MmlNode): Draft {
     .map(extractMsText)
     .filter((part): part is string => part !== null)
     .join(" ");
-  return unary("Ms", text === "" ? null : text);
+  const options: Record<string, unknown> = {};
+  for (const name of ["lquote", "rquote"]) {
+    const value = attr(node, name);
+    if (value !== null) options[name] = value;
+  }
+  return withOptionsUnlessEmpty(unary("Ms", text === "" ? null : text), options);
 }
 
 /* =========================================================================
@@ -1515,6 +1561,10 @@ function toNode(o: Draft): MathNode {
   const names = new Map(spec.fields);
   const init: Record<string, unknown> = {};
   for (const [field, value] of Object.entries(o.f)) {
+    if (field === "options" && (kind === "unaryFunction" || kind === "formula")) {
+      init.options = finalizeValue(value);
+      continue;
+    }
     const tsField = names.get(field);
     if (tsField === undefined) throw new Error(`mathml translator: ${o.cls} has no field ${field}`);
     init[tsField] = finalizeValue(value);

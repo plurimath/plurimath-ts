@@ -452,6 +452,12 @@ export function normalize(node: MathNode): NormalizedNode {
     if (value === undefined) continue;
     fields[rubyField] = normalizeValue(value, `${node.kind}.${tsField}`);
   }
+  // The reader's option carrier on the aliased unary functions (Ms, Msgroup,
+  // Msline, Scarries) and on Formula: the census predates the option and the
+  // field is serialized only when the source authored one.
+  if ((node.kind === "unaryFunction" || node.kind === "formula") && source.options !== undefined) {
+    fields.options = normalizeValue(source.options, `${node.kind}.options`);
+  }
   return { class: rubyClassName(node), fields };
 }
 

@@ -233,11 +233,11 @@
       "oracleCommit": "1a3033d0881d6c6ba655ab3ce00e0dc3cccfe5b4"
     },
     "rows": 603,
-    "equal": 537,
-    "differing": 61,
+    "equal": 529,
+    "differing": 69,
     "unsupported": 5,
     "kinds": {
-      "facade": [287, 226, 61, 0],
+      "facade": [287, 218, 69, 0],
       "model-roundtrip": [302, 297, 0, 5],
       "rejection": [14, 14, 0, 0]
     },
@@ -257,6 +257,10 @@
       }
     },
     "differingRows": {
+      "mathml-elementary-math-005": "mathml bytes differ",
+      "mathml-elementary-math-007": "mathml bytes differ",
+      "mathml-elementary-math-008": "mathml bytes differ",
+      "mathml-elementary-math-009": "mathml bytes differ",
       "mathml-fences-018": "asciimath bytes differ; latex bytes differ",
       "mathml-fences-019": "asciimath bytes differ; latex bytes differ",
       "mathml-fences-020": "asciimath bytes differ; latex bytes differ",
@@ -290,6 +294,10 @@
       "mathml-partial-012": "omml bytes differ",
       "mathml-partial-013": "omml bytes differ",
       "mathml-partial-014": "asciimath bytes differ; latex bytes differ; omml bytes differ",
+      "mathml-partial-016": "mathml bytes differ",
+      "mathml-partial-017": "mathml bytes differ",
+      "mathml-partial-018": "mathml bytes differ",
+      "mathml-partial-019": "mathml bytes differ",
       "mathml-partial-020": "omml bytes differ",
       "mathml-partial-022": "omml bytes differ",
       "mathml-partial-023": "omml bytes differ",

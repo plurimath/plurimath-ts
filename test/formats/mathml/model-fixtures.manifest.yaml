@@ -160,5 +160,5 @@ corpus:
 payload:
   path: model-fixtures.json
   schema: plurimath-corpus/mathml-model/1
-  sha256: ea296a1e8bda374c4ca6d38732b5254e0a3e3a35e1e06fee31fc27d8ba838d54
-  bytes: 936097
+  sha256: 7ad9d24c0ad7011522be2ba530172dff16ef91cc27a3682c41d3a8e6da2ed8a3
+  bytes: 940179

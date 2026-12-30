@@ -1,13 +1,13 @@
 {
   "schema": "plurimath.ts-facade-successor-pins/1",
-  "testsuite_commit": "298962d9acb4cc29133ec6681d450dc40ac4434f",
+  "testsuite_commit": "83d3a937e013d5877651bb1484990fedda168d24",
   "note": "The facade successor profiles this port selects, by name: a gem output change is recorded in plurimath-testsuite as a profile under contracts/facade, and nothing is selected implicitly (plurimath-testsuite docs/facade-successors.adoc). Each profile is a byte-identical copy of the testsuite's file, taken at the commit the pin records, which this port's corpus pin predates; every source the profile names is checked against the pinned corpus bytes. A new version of a profile is selected in place of the version it re-measures, never beside it. JSON, not YAML: scripts/check-testsuite-pins.rb reads every *.yml beside this file as a stage pin.",
   "profiles": [
     {
-      "name": "writer-omml-conformance-v2",
-      "path": "test/fixtures/testsuite-pins/facade/writer-omml-conformance-v2.json",
-      "sha256": "36060b6b4f56d68dc255797b8bb9435a6575b5fb9361131b7a7fbef29b43ce1f",
-      "change": "plurimath 0.12.7: the OMML writers follow ECMA-376 (an absolute value's CT_DPr sequence and ctrlPr, the groupChrPr spelling, a prescript's sPre order, the n-ary ST_OnOff values, a text or literal written as a run). v2 keeps v1's 141 successors verbatim and widens four of them with the text entities change; a profile never chains on another, so the rows v1 holds enter a new version of it. v1 stays in the testsuite for the selection it was measured for."
+      "name": "writer-omml-conformance-v3",
+      "path": "test/fixtures/testsuite-pins/facade/writer-omml-conformance-v3.json",
+      "sha256": "b717c4c5d91d76d1fa1735f2ddb5d29b795fbc4cd187acbf670b386855c2ce2d",
+      "change": "plurimath 0.12.7: the OMML writers follow ECMA-376 (an absolute value's CT_DPr sequence and ctrlPr, the groupChrPr spelling, a prescript's sPre order, the n-ary ST_OnOff values, a text or literal written as a run). v3 keeps v2's 141 successors and adds the reader's mfenced default-separator model to the four moving mathml-over-under rows; v2 stays in the testsuite for the selection it was measured for."
     },
     {
       "name": "writer-escaped-brace-v2",
@@ -16,10 +16,10 @@
       "change": "plurimath 0.12.8: the LaTeX reader builds Paren::Lcurly for an escaped \"\\{\" as it always built Paren::Rcurly for \"\\}\"; every format writes the brace. The profile carries the row's model too, since the change is a reader's."
     },
     {
-      "name": "writer-text-entities-v1",
-      "path": "test/fixtures/testsuite-pins/facade/writer-text-entities-v1.json",
-      "sha256": "f088df50bddadca7cc6c22a65b7e87029d00ddd6ef8df3cd813528162c148f8b",
-      "change": "plurimath#683: the LaTeX and AsciiMath writers write a markup-sourced token's characters where they wrote its entity references (`&#xb0;C` becomes `°C`). The 35 corpus rows change in those two targets; the 7 renderer rows and the one parser render observation are named, not replayed here."
+      "name": "writer-text-entities-v2",
+      "path": "test/fixtures/testsuite-pins/facade/writer-text-entities-v2.json",
+      "sha256": "83eb5b420d3fba7af2bf15adf1c237ca19643b300fa74007dfdab157a83dfe17",
+      "change": "plurimath#683: the LaTeX and AsciiMath writers write a markup-sourced token's characters where they wrote its entity references (`&#xb0;C` becomes `°C`). v2 keeps v1's 43 successors and adds the reader's mfenced default-separator model to the four moving mathml-fences rows; v1 stays in the testsuite for the selection it was measured for."
     },
     {
       "name": "reader-mpadded-spacing-v1",
@@ -32,6 +32,12 @@
       "path": "test/fixtures/testsuite-pins/facade/reader-mstack-geometry-v1.json",
       "sha256": "508380cddb7d708627859a5a2b63b49fd64cd535bda8581360f0bca8436237c6",
       "change": "the MathML reader keeps the mstack row geometry in the row nodes' options (msgroup position/shift, msrow position, mscarries position/location, msline position/length) and writes the expressible MathML attributes; the eight corpus rows carry the new model and mathml target and the renderer row names its msline assertion. The same reader change keeps ms lquote/rquote and mstyle mathbackground off the frozen corpus."
+    },
+    {
+      "name": "reader-mfenced-separators-v1",
+      "path": "test/fixtures/testsuite-pins/facade/reader-mfenced-separators-v1.json",
+      "sha256": "fee6fc4c27c95a41169e3cc1a997befad2dc783ab8aa8a2a23d9316adac0d907",
+      "change": "the MathML reader keeps mfenced's default comma separator in the Fenced node's options; 41 corpus rows move their model alone (model-only successors) and four parser fixture rows record their model_equal recipe."
     }
   ]
 }

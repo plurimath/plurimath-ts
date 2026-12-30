@@ -270,40 +270,44 @@ export function applyReplacements(
   }
   const expected = new Map<string, string>();
   const refusals = new Map<string, string>();
-  const replacements = mapping(entry.expected, `${where}: expected`);
   for (const target of targets) {
     const previous = previousOf(target);
     if (previous === undefined) continue;
     if (previous.kind === "output") expected.set(target, previous.bytes);
     else refusals.set(target, previous.category);
   }
-  for (const target of Object.keys(replacements)) {
-    const previous = previousOf(target);
-    if (previous === undefined) {
-      // A target the frozen row never carried.
-      throw new FacadeSuccessorError(
-        `successor names ${target}, which the frozen row does not carry (${where})`,
-      );
-    }
-    const value = replacement(replacements[target], `${where}: ${target}`);
-    if (value.kind === "output") {
-      if (previous.kind !== "output") {
-        // A refusal never becomes an output.
+  if ("expected" in entry) {
+    const replacements = mapping(entry.expected, `${where}: expected`);
+    for (const target of Object.keys(replacements)) {
+      const previous = previousOf(target);
+      if (previous === undefined) {
+        // A target the frozen row never carried.
         throw new FacadeSuccessorError(
-          `successor names ${target}, which the frozen row does not carry as an output (${where})`,
+          `successor names ${target}, which the frozen row does not carry (${where})`,
         );
       }
-      if (value.bytes === previous.bytes) {
-        throw new FacadeSuccessorError(
-          `successor must change the named expectation (${where}: ${target})`,
-        );
+      const value = replacement(replacements[target], `${where}: ${target}`);
+      if (value.kind === "output") {
+        if (previous.kind !== "output") {
+          // A refusal never becomes an output.
+          throw new FacadeSuccessorError(
+            `successor names ${target}, which the frozen row does not carry as an output (${where})`,
+          );
+        }
+        if (value.bytes === previous.bytes) {
+          throw new FacadeSuccessorError(
+            `successor must change the named expectation (${where}: ${target})`,
+          );
+        }
+        refusals.delete(target);
+        expected.set(target, value.bytes);
+      } else {
+        refusals.set(target, value.category);
+        expected.delete(target);
       }
-      refusals.delete(target);
-      expected.set(target, value.bytes);
-    } else {
-      refusals.set(target, value.category);
-      expected.delete(target);
     }
+  } else if (!("model" in entry)) {
+    throw new FacadeSuccessorError(`successor names no expected values or model (${where})`);
   }
   return {
     id: `${source.id}-${profile}`,
@@ -391,6 +395,29 @@ export function eachSelectedSuccessor(
         }
         superseded.add(key);
         corpusSuccessor({ entry, source, profile: pin.name, where });
+      } else if ("model" in entry) {
+        // A reader's model-only corpus successor: the row's tree moved while
+        // every writer spells the same bytes for every target.
+        if (
+          "refusals" in entry ||
+          "renderer_assertions" in entry ||
+          "render_observation" in entry ||
+          "model_observation" in entry
+        ) {
+          throw new FacadeSuccessorError(
+            `model successor must be an output successor or stand alone (${where})`,
+          );
+        }
+        if (!source.path.startsWith(CORPUS_PREFIX)) {
+          throw new FacadeSuccessorError(`model successor must reference a corpus row (${where})`);
+        }
+        if (superseded.has(key)) {
+          throw new FacadeSuccessorError(
+            `${key} is superseded by two selected profiles (${where})`,
+          );
+        }
+        superseded.add(key);
+        corpusSuccessor({ entry, source, profile: pin.name, where });
       } else if ("renderer_assertions" in entry || "refusals" in entry) {
         if (source.path !== RENDERER_FIXTURE) {
           throw new FacadeSuccessorError(
@@ -402,6 +429,13 @@ export function eachSelectedSuccessor(
         if (!PARSER_FIXTURE_SUFFIXES.some((suffix) => source.path.endsWith(suffix))) {
           throw new FacadeSuccessorError(
             `render observation must reference a parser fixture (${where})`,
+          );
+        }
+        observationRows.push(id);
+      } else if ("model_observation" in entry) {
+        if (!PARSER_FIXTURE_SUFFIXES.some((suffix) => source.path.endsWith(suffix))) {
+          throw new FacadeSuccessorError(
+            `model observation must reference a parser fixture (${where})`,
           );
         }
         observationRows.push(id);

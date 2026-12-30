@@ -959,11 +959,11 @@ export function translate(node: MmlChild): DraftValue {
     case "Mo":
       return moToSymbol(node);
     case "Mn":
-      return newNumber(textValue(node.value) ?? "");
+      return applyFontStyle(node, newNumber(textValue(node.value) ?? ""));
     case "Mtext": {
       const text = newText();
       setTextValue(text, textValue(node.value));
-      return text;
+      return applyFontStyle(node, text);
     }
     case "Mstyle":
       return mstyleToMstyle(node);
@@ -1507,7 +1507,10 @@ function msToMs(node: MmlNode): Draft {
     const value = attr(node, name);
     if (value !== null) options[name] = value;
   }
-  return withOptionsUnlessEmpty(unary("Ms", text === "" ? null : text), options);
+  return applyFontStyle(
+    node,
+    withOptionsUnlessEmpty(unary("Ms", text === "" ? null : text), options),
+  );
 }
 
 /* =========================================================================

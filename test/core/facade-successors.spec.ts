@@ -138,9 +138,9 @@ describe("the facade successor pin", () => {
       "writer-text-entities-v2",
       "reader-mpadded-spacing-v1",
       "reader-mstack-geometry-v1",
-      "reader-mfenced-separators-v1",
+      "reader-mfenced-separators-v2",
     ]);
-    expect(pin.testsuiteCommit).toBe("83d3a937e013d5877651bb1484990fedda168d24");
+    expect(pin.testsuiteCommit).toBe("c9751263a542427193eb634f79873c23a918c4c8");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }
@@ -168,23 +168,23 @@ describe("the facade successor pin", () => {
 describe("the selected profiles, against the pinned corpus", () => {
   const selection = selectFacadeSuccessors(loadPinnedCorpus());
 
-  it("supersede 147 corpus rows and name 88 renderer rows and five observations they do not replay", () => {
+  it("supersede 148 corpus rows and name 88 renderer rows and five observations they do not replay", () => {
     expect(selection.profiles).toStrictEqual([
       "writer-omml-conformance-v3",
       "writer-escaped-brace-v2",
       "writer-text-entities-v2",
       "reader-mpadded-spacing-v1",
       "reader-mstack-geometry-v1",
-      "reader-mfenced-separators-v1",
+      "reader-mfenced-separators-v2",
     ]);
-    expect(selection.byFrozenId.size).toBe(147);
+    expect(selection.byFrozenId.size).toBe(148);
     expect(selection.rendererRows).toHaveLength(88);
     expect(selection.observationRows).toStrictEqual([
       "mathml-authored-parser-115-writer-text-entities-v2",
-      "mathml-authored-parser-294-reader-mfenced-separators-v1",
-      "mathml-authored-parser-349-reader-mfenced-separators-v1",
-      "mathml-authored-section-4-393-reader-mfenced-separators-v1",
-      "mathml-authored-section-4-642-reader-mfenced-separators-v1",
+      "mathml-authored-parser-294-reader-mfenced-separators-v2",
+      "mathml-authored-parser-349-reader-mfenced-separators-v2",
+      "mathml-authored-section-4-393-reader-mfenced-separators-v2",
+      "mathml-authored-section-4-642-reader-mfenced-separators-v2",
     ]);
   });
 
@@ -237,7 +237,7 @@ describe("the selected profiles, against the pinned corpus", () => {
         // The mstack reader change moves the model and the mathml target alone.
         expect(changed, id).toStrictEqual(["mathml"]);
         tally.mstack += 1;
-      } else if (successor.profile === "reader-mfenced-separators-v1") {
+      } else if (successor.profile === "reader-mfenced-separators-v2") {
         // The mfenced reader change moves the model alone: no writer spells
         // the separator option yet.
         expect(changed, id).toStrictEqual([]);
@@ -260,7 +260,7 @@ describe("the selected profiles, against the pinned corpus", () => {
       escaped: 1,
       mpadded: 1,
       mstack: 8,
-      mfenced: 41,
+      mfenced: 42,
     });
   });
 
@@ -304,7 +304,7 @@ describe("the selected profiles, against the pinned corpus", () => {
         id !== "mathml-layout-011" &&
         !supersededWithReaderModel.has(id) &&
         successor.profile !== "reader-mstack-geometry-v1" &&
-        successor.profile !== "reader-mfenced-separators-v1"
+        successor.profile !== "reader-mfenced-separators-v2"
       ) {
         expect(successor.model).toBeUndefined();
       }

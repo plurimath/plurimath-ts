@@ -3,9 +3,10 @@
  * argued from the code.
  *
  * Two fixtures are used. The **real** pin is read against the real pinned
- * corpus: its 97 corpus successors must each replace only the targets its
+ * corpus: its 150 corpus successors must each replace only the targets its
  * profile measured (`omml` for the conformance rows, `asciimath` and `latex`
- * for the text entities rows, five targets for the escaped brace), and
+ * for the text entities rows, five targets for the escaped brace and the
+ * reader's mspace rows, six for `mathml-layout-010`), and
  * `readCorpusCases()` must carry exactly those. The negatives are **synthetic**: a one-row corpus and a profile
  * written from scratch into a scratch directory, each damaged in one way, so
  * every refusal is exercised on a fixture that is valid for every other
@@ -133,14 +134,15 @@ describe("the facade successor pin", () => {
     const pin = readFacadeSuccessorPins();
     expect(pin.schema).toBe(PINS_SCHEMA);
     expect(pin.profiles.map((entry) => entry.name)).toStrictEqual([
-      "writer-omml-conformance-v3",
+      "writer-omml-conformance-v4",
       "writer-escaped-brace-v2",
       "writer-text-entities-v2",
       "reader-mpadded-spacing-v1",
       "reader-mstack-geometry-v1",
       "reader-mfenced-separators-v2",
+      "reader-mspace-v1",
     ]);
-    expect(pin.testsuiteCommit).toBe("267da23c852332955a7dbd5af0178b9795be556b");
+    expect(pin.testsuiteCommit).toBe("d802b965b57138c43e04d820ec71163fe9a90d05");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }
@@ -168,16 +170,17 @@ describe("the facade successor pin", () => {
 describe("the selected profiles, against the pinned corpus", () => {
   const selection = selectFacadeSuccessors(loadPinnedCorpus());
 
-  it("supersede 148 corpus rows and name 88 renderer rows and five observations they do not replay", () => {
+  it("supersede 150 corpus rows and name 88 renderer rows and eight observations they do not replay", () => {
     expect(selection.profiles).toStrictEqual([
-      "writer-omml-conformance-v3",
+      "writer-omml-conformance-v4",
       "writer-escaped-brace-v2",
       "writer-text-entities-v2",
       "reader-mpadded-spacing-v1",
       "reader-mstack-geometry-v1",
       "reader-mfenced-separators-v2",
+      "reader-mspace-v1",
     ]);
-    expect(selection.byFrozenId.size).toBe(148);
+    expect(selection.byFrozenId.size).toBe(150);
     expect(selection.rendererRows).toHaveLength(88);
     expect(selection.observationRows).toStrictEqual([
       "mathml-authored-parser-115-writer-text-entities-v2",
@@ -185,6 +188,9 @@ describe("the selected profiles, against the pinned corpus", () => {
       "mathml-authored-parser-349-reader-mfenced-separators-v2",
       "mathml-authored-section-4-393-reader-mfenced-separators-v2",
       "mathml-authored-section-4-642-reader-mfenced-separators-v2",
+      "mathml-authored-parser-720-reader-mspace-v1",
+      "mathml-authored-parser-951-reader-mspace-v1",
+      "mathml-authored-section-3-254-reader-mspace-v1",
     ]);
   });
 
@@ -195,11 +201,15 @@ describe("the selected profiles, against the pinned corpus", () => {
       loadPinnedCorpus().cases.map((entry) => [entry.id, entry] as const),
     );
     // What each profile measured: the conformance profile changes `omml`
-    // alone in 57 rows and, in the four the text entities change also
-    // reached, `asciimath` and `latex` beside it; the text entities profile
-    // changes those two in 35 rows; the escaped brace profile every target
-    // the LaTeX escape reached but LaTeX.
+    // alone in 57 rows, `asciimath` and `latex` beside it in 3, and all five
+    // of mathml-over-under-019's targets (the reader's mspace model); the
+    // text entities profile changes asciimath and latex in 35 rows; the
+    // escaped brace profile every target the LaTeX escape reached but LaTeX;
+    // the mspace reader changes the targets whose writers spell the kept
+    // space in its two rows.
     const five = ["asciimath", "html", "mathml", "omml", "unicodemath"];
+    const all = ["asciimath", "html", "latex", "mathml", "omml", "unicodemath"];
+    const mspaced = ["asciimath", "latex", "mathml", "omml", "unicodemath"];
     const text = ["asciimath", "latex"];
     const widened = ["asciimath", "latex", "omml"];
     const tally = {
@@ -210,6 +220,8 @@ describe("the selected profiles, against the pinned corpus", () => {
       mpadded: 0,
       mstack: 0,
       mfenced: 0,
+      mspace: 0,
+      mspacedConformance: 0,
     };
     for (const [id, successor] of selection.byFrozenId) {
       const entry = frozen.get(id);
@@ -242,6 +254,18 @@ describe("the selected profiles, against the pinned corpus", () => {
         // the separator option yet.
         expect(changed, id).toStrictEqual([]);
         tally.mfenced += 1;
+      } else if (successor.profile === "reader-mspace-v1") {
+        // The mspace reader change moves the model and every target whose
+        // writer spells the kept space: layout-010 carries six, scripts-010
+        // lacks the html target.
+        expect(changed, id).toStrictEqual(id === "mathml-layout-010" ? all : mspaced);
+        tally.mspace += 1;
+      } else if (id === "mathml-over-under-019") {
+        // v4 re-measures this row with the reader's mspace model; five
+        // targets move with it.
+        expect(successor.profile).toBe("writer-omml-conformance-v4");
+        expect(changed, id).toStrictEqual(mspaced);
+        tally.mspacedConformance += 1;
       } else if (successor.profile === "writer-text-entities-v2") {
         expect(changed, id).toStrictEqual(text);
         tally.text += 1;
@@ -255,12 +279,14 @@ describe("the selected profiles, against the pinned corpus", () => {
     }
     expect(tally).toStrictEqual({
       conformance: 57,
-      widened: 4,
+      widened: 3,
       text: 35,
       escaped: 1,
       mpadded: 1,
       mstack: 8,
       mfenced: 42,
+      mspace: 2,
+      mspacedConformance: 1,
     });
   });
 
@@ -286,9 +312,15 @@ describe("the selected profiles, against the pinned corpus", () => {
     const mfenced = selection.byFrozenId.get("mathml-fences-005");
     if (mfenced?.model === undefined) throw new Error("the mfenced successor carries no model");
     expect(JSON.stringify(mfenced.model)).toContain('"separators":","');
-    // Nine rows already superseded by writer profiles move their model too,
-    // so their re-versioned profiles carry the reader's model as well.
+    const mspace = selection.byFrozenId.get("mathml-layout-010");
+    if (mspace?.model === undefined) throw new Error("the mspace successor carries no model");
+    expect(JSON.stringify(mspace.model)).toContain('"class":"Math::Function::Mspace"');
+    expect(JSON.stringify(mspace.model)).toContain('"height":"3ex"');
+    // The rows already superseded by writer profiles whose re-versioned
+    // profiles carry a reader's model as well: the mfenced change reached
+    // eight, the mspace change reached mathml-over-under-019.
     const supersededWithReaderModel = new Set([
+      "mathml-over-under-019",
       "mathml-over-under-029",
       "mathml-over-under-030",
       "mathml-over-under-032",
@@ -304,7 +336,8 @@ describe("the selected profiles, against the pinned corpus", () => {
         id !== "mathml-layout-011" &&
         !supersededWithReaderModel.has(id) &&
         successor.profile !== "reader-mstack-geometry-v1" &&
-        successor.profile !== "reader-mfenced-separators-v2"
+        successor.profile !== "reader-mfenced-separators-v2" &&
+        successor.profile !== "reader-mspace-v1"
       ) {
         expect(successor.model).toBeUndefined();
       }

@@ -4828,6 +4828,14 @@
           "left_right_wrapper": true,
           "value": [
             {
+              "class": "Math::Function::Mspace",
+              "fields": {
+                "depth": "2ex",
+                "height": "3ex",
+                "width": null
+              }
+            },
+            {
               "class": "Math::Formula",
               "fields": {
                 "displaystyle": true,
@@ -6014,6 +6022,14 @@
                     },
                     "parameter_two": [
                       {
+                        "class": "Math::Function::Mspace",
+                        "fields": {
+                          "depth": null,
+                          "height": null,
+                          "width": "-0.15em"
+                        }
+                      },
+                      {
                         "class": "Math::Formula",
                         "fields": {
                           "displaystyle": true,
@@ -6038,6 +6054,14 @@
                                   }
                                 },
                                 "parameter_two": [
+                                  {
+                                    "class": "Math::Function::Mspace",
+                                    "fields": {
+                                      "depth": null,
+                                      "height": null,
+                                      "width": "-0.15em"
+                                    }
+                                  },
                                   {
                                     "class": "Math::Formula",
                                     "fields": {
@@ -6078,6 +6102,14 @@
                                             },
                                             "parameter_two": [
                                               {
+                                                "class": "Math::Function::Mspace",
+                                                "fields": {
+                                                  "depth": null,
+                                                  "height": null,
+                                                  "width": "-0.15em"
+                                                }
+                                              },
+                                              {
                                                 "class": "Math::Formula",
                                                 "fields": {
                                                   "displaystyle": true,
@@ -6112,6 +6144,14 @@
                                                     }
                                                   ]
                                                 }
+                                              },
+                                              {
+                                                "class": "Math::Function::Mspace",
+                                                "fields": {
+                                                  "depth": null,
+                                                  "height": null,
+                                                  "width": "-0.1em"
+                                                }
                                               }
                                             ]
                                           }
@@ -6135,6 +6175,14 @@
                                           }
                                         }
                                       ]
+                                    }
+                                  },
+                                  {
+                                    "class": "Math::Function::Mspace",
+                                    "fields": {
+                                      "depth": null,
+                                      "height": null,
+                                      "width": "-0.1em"
                                     }
                                   }
                                 ]
@@ -6162,6 +6210,14 @@
                               }
                             }
                           ]
+                        }
+                      },
+                      {
+                        "class": "Math::Function::Mspace",
+                        "fields": {
+                          "depth": null,
+                          "height": null,
+                          "width": "-0.1em"
                         }
                       }
                     ]
@@ -10726,6 +10782,14 @@
                 },
                 "parameter_two": [
                   {
+                    "class": "Math::Function::Mspace",
+                    "fields": {
+                      "depth": null,
+                      "height": null,
+                      "width": "-0.15em"
+                    }
+                  },
+                  {
                     "class": "Math::Function::Base",
                     "fields": {
                       "parameter_one": {
@@ -10749,6 +10813,14 @@
                           "value": "90"
                         }
                       }
+                    }
+                  },
+                  {
+                    "class": "Math::Function::Mspace",
+                    "fields": {
+                      "depth": null,
+                      "height": null,
+                      "width": "-0.1em"
                     }
                   }
                 ]

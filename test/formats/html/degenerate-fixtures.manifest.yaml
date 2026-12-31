@@ -6,11 +6,11 @@ committable: true
 warnings: []
 generator:
   path: scripts/probe-degenerate-slots.rb
-  sha256: 2a633f153dd0d9d21991ece09b37f0e7d5a98a1843ba6a6c5b8b7edfb4cae851
+  sha256: a1d969c1be4d723f94d46926b6747414728f2194c542ef5737fb87005b5fece1
   inputs:
     scripts/generate-corpus.rb: 38f4873f087ac47bee7ac59772a4e30f22590a2bed26bd3ded0149510c5b398b
     scripts/oracle-model-fields.rb: e1fc7d625191302cf1adc176de1a853a91461e5a73b3e4674af91879fce8089a
-    scripts/probe-degenerate-slots.rb: 2a633f153dd0d9d21991ece09b37f0e7d5a98a1843ba6a6c5b8b7edfb4cae851
+    scripts/probe-degenerate-slots.rb: a1d969c1be4d723f94d46926b6747414728f2194c542ef5737fb87005b5fece1
     scripts/render-fixture-provenance.rb: 38ac8d18769f4d50d5d82a290526c3d0ddb4ebce0c8cc3d9a1dba22f56000c01
   repository:
     commit: df2c2057ddb84d7eecd61b9eecfca58dd7f7076e
@@ -37,6 +37,7 @@ generator:
     - src/render/linebreak/html.ts
     - src/render/mpadded/html.ts
     - src/render/mrow/html.ts
+    - src/render/mspace/html.ts
     - src/render/nary/html.ts
     - src/render/norm/html.ts
     - src/render/number/html.ts
@@ -59,7 +60,7 @@ generator:
     - src/render/underset/html.ts
     - src/render/unitsml/html.ts
     - src/render/vec/html.ts
-    sha256: 68b8af259287c1f8002d389ca1caba775ecce47f93cbb5e8e6c82f7a3cce27e6
+    sha256: ef293cf2a9e72c7476c1a89d39a4334af492ddbb69eb08629243ca08e97f87e6
 oracle:
   gem: plurimath
   version: 0.11.20
@@ -194,5 +195,5 @@ dependencies:
 payload:
   path: degenerate-fixtures.json
   schema: plurimath-corpus/degenerate-slots/1
-  sha256: 327dcbc19180d05330119f15c63f2a85f74ce30f2c5da588ce9f5821bb264b5b
-  bytes: 87469
+  sha256: 545ccd98f6b029bc1c006e2038730e087345c9148f0d950206c4c09d5f572d52
+  bytes: 90728

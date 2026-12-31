@@ -21,6 +21,7 @@
     "linebreak",
     "mpadded",
     "mrow",
+    "mspace",
     "nary",
     "norm",
     "number",
@@ -185,6 +186,11 @@
       "rubyClass": "Plurimath::Math::Function::Mpadded",
       "slots": ["node"]
     },
+    "mspace": {
+      "renderKind": "mspace",
+      "rubyClass": "Plurimath::Math::Function::Mspace",
+      "slots": ["string", "string", "string"]
+    },
     "mrow": {
       "renderKind": "mrow",
       "rubyClass": "Plurimath::Math::Formula::Mrow",
@@ -256,9 +262,9 @@
       "slots": ["number", "number"]
     }
   },
-  "rowCount": 476,
-  "constructsCount": 447,
-  "rendersCount": 215,
+  "rowCount": 497,
+  "constructsCount": 468,
+  "rendersCount": 236,
   "unstableCount": 2,
   "rows": [
     {
@@ -2663,6 +2669,174 @@
       "constructs": true,
       "renders": true,
       "output": "<i>mpadded</i><i>a</i>"
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "nil",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "false",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "true",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "zero",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "empty-string",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "empty-array",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 0,
+      "value": "node",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "nil",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "false",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "true",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "zero",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "empty-string",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "empty-array",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 1,
+      "value": "node",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "nil",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "false",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "true",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "zero",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "empty-string",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "empty-array",
+      "constructs": true,
+      "renders": true,
+      "output": ""
+    },
+    {
+      "kind": "mspace",
+      "slot": 2,
+      "value": "node",
+      "constructs": true,
+      "renders": true,
+      "output": ""
     },
     {
       "kind": "mrow",

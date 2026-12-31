@@ -1,13 +1,13 @@
 {
   "schema": "plurimath.ts-facade-successor-pins/1",
-  "testsuite_commit": "267da23c852332955a7dbd5af0178b9795be556b",
+  "testsuite_commit": "d802b965b57138c43e04d820ec71163fe9a90d05",
   "note": "The facade successor profiles this port selects, by name: a gem output change is recorded in plurimath-testsuite as a profile under contracts/facade, and nothing is selected implicitly (plurimath-testsuite docs/facade-successors.adoc). Each profile is a byte-identical copy of the testsuite's file, taken at the commit the pin records, which this port's corpus pin predates; every source the profile names is checked against the pinned corpus bytes. A new version of a profile is selected in place of the version it re-measures, never beside it. JSON, not YAML: scripts/check-testsuite-pins.rb reads every *.yml beside this file as a stage pin.",
   "profiles": [
     {
-      "name": "writer-omml-conformance-v3",
-      "path": "test/fixtures/testsuite-pins/facade/writer-omml-conformance-v3.json",
-      "sha256": "b717c4c5d91d76d1fa1735f2ddb5d29b795fbc4cd187acbf670b386855c2ce2d",
-      "change": "plurimath 0.12.7: the OMML writers follow ECMA-376 (an absolute value's CT_DPr sequence and ctrlPr, the groupChrPr spelling, a prescript's sPre order, the n-ary ST_OnOff values, a text or literal written as a run). v3 keeps v2's 141 successors and adds the reader's mfenced default-separator model to the four moving mathml-over-under rows; v2 stays in the testsuite for the selection it was measured for."
+      "name": "writer-omml-conformance-v4",
+      "path": "test/fixtures/testsuite-pins/facade/writer-omml-conformance-v4.json",
+      "sha256": "63542ea85c7aef4287a8b4df52617fbb81da2b309fbd5f659fd32dc6312f2be9",
+      "change": "plurimath 0.12.7: the OMML writers follow ECMA-376 (an absolute value's CT_DPr sequence and ctrlPr, the groupChrPr spelling, a prescript's sPre order, the n-ary ST_OnOff values, a text or literal written as a run). v4 holds v3's 141 successors and re-measures mathml-over-under-019 with the MathML reader's mspace model and the targets the space moves; v3 stays in the testsuite for the selection it was measured for."
     },
     {
       "name": "writer-escaped-brace-v2",
@@ -38,6 +38,12 @@
       "path": "test/fixtures/testsuite-pins/facade/reader-mfenced-separators-v2.json",
       "sha256": "e1d70fa970221d3bbe9b7bcea8197baa43f4eb907a636b8a27e8b95ed944cfbd",
       "change": "the MathML reader keeps mfenced's default comma separator in the Fenced node's options; 41 corpus rows move their model alone (model-only successors) and four parser fixture rows record their model_equal recipe. v2 adds mathml-fences-021's model-only row for the selection that does not name writer-fidelity-v3; v1 stays for the selection that does."
+    },
+    {
+      "name": "reader-mspace-v1",
+      "path": "test/fixtures/testsuite-pins/facade/reader-mspace-v1.json",
+      "sha256": "90ba8a3f3e8c702e77e04c2b05c86538a7da2e1b4fe56bda0829826604a2e5c5",
+      "change": "the MathML reader keeps a plain mspace as Math::Function::Mspace with its authored width, height and depth (a mathbackground wraps it in a Color panel); the two corpus rows mathml-layout-010 and mathml-scripts-010 carry the new model and the targets their writers spell differently, and three parser fixture rows record their model observation."
     }
   ]
 }

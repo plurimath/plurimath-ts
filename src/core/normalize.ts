@@ -216,6 +216,17 @@ export const NODE_SPECS: { readonly [K in NodeKind]: NodeSpec } = {
       ["value", "value"],
     ],
   },
+  // The frozen 0.11.20 census predates the class (plurimath#837); its fields
+  // are measured off `function/mspace.rb`'s `node_fields values: %i[width
+  // height depth]`, sorted as Ruby sorts `variables`.
+  mspace: {
+    rubyClass: "Math::Function::Mspace",
+    fields: [
+      ["depth", "depth"],
+      ["height", "height"],
+      ["width", "width"],
+    ],
+  },
   nary: {
     rubyClass: "Math::Function::Nary",
     fields: [

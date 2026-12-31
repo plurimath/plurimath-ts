@@ -17,6 +17,7 @@ import { renderInt } from "../../render/int/html";
 import { renderLinebreak } from "../../render/linebreak/html";
 import { renderMpadded } from "../../render/mpadded/html";
 import { renderMrow } from "../../render/mrow/html";
+import { renderMspace } from "../../render/mspace/html";
 import { renderNary } from "../../render/nary/html";
 import { renderNorm } from "../../render/norm/html";
 import { renderNumber } from "../../render/number/html";
@@ -61,6 +62,7 @@ const RENDERERS: { readonly [K in Exclude<NodeKind, "annotation">]: RenderFn<K> 
   linebreak: renderLinebreak,
   mpadded: renderMpadded,
   mrow: renderMrow,
+  mspace: renderMspace,
   nary: renderNary,
   norm: renderNorm,
   number: renderNumber,

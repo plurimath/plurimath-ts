@@ -26,6 +26,7 @@ import { renderInt } from "../../render/int/asciimath";
 import { renderLinebreak } from "../../render/linebreak/asciimath";
 import { renderMpadded } from "../../render/mpadded/asciimath";
 import { renderMrow } from "../../render/mrow/asciimath";
+import { renderMspace } from "../../render/mspace/asciimath";
 import { renderNary } from "../../render/nary/asciimath";
 import { renderNorm } from "../../render/norm/asciimath";
 import { renderNumber } from "../../render/number/asciimath";
@@ -75,6 +76,7 @@ const RENDERERS: { readonly [K in Exclude<NodeKind, "annotation">]: RenderFn<K> 
   linebreak: renderLinebreak,
   mpadded: renderMpadded,
   mrow: renderMrow,
+  mspace: renderMspace,
   nary: renderNary,
   norm: renderNorm,
   number: renderNumber,

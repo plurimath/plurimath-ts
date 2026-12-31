@@ -175,6 +175,7 @@ function everyKindNarrows(node: MathNode): string {
     case "linebreak":
     case "mpadded":
     case "mrow":
+    case "mspace":
     case "nary":
     case "norm":
     case "obrace":

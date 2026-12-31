@@ -57,6 +57,8 @@ import {
   MpaddedNode,
   type MrowInit,
   MrowNode,
+  type MspaceInit,
+  MspaceNode,
   type NaryInit,
   NaryNode,
   NODE_KINDS,
@@ -130,6 +132,7 @@ const FACTORIES: { readonly [K in NodeKind]: (init: Init) => ConstructedMathNode
   linebreak: (init) => new LinebreakNode(init as unknown as LinebreakInit),
   mpadded: (init) => new MpaddedNode(init as unknown as MpaddedInit),
   mrow: (init) => new MrowNode(init as unknown as MrowInit),
+  mspace: (init) => new MspaceNode(init as unknown as MspaceInit),
   nary: (init) => new NaryNode(init as unknown as NaryInit),
   norm: (init) => new NormNode(init as unknown as NormInit),
   number: (init) => new NumberNode(init as unknown as NumberInit),
@@ -216,6 +219,13 @@ export function readCensus(path = join(REPO_ROOT, "corpus", "census.yaml")): Cen
   return parseYaml(readFileSync(path, "utf8")) as unknown as Census;
 }
 
+/**
+ * Ruby classes the frozen 0.11.20 census predates. `Math::Function::Mspace`
+ * landed in plurimath#837 after the oracle pin; the census gains it on the
+ * next re-pin.
+ */
+export const POST_CENSUS_CLASSES: readonly string[] = ["Math::Function::Mspace"];
+
 /** Ruby class name → the implemented class the port represents it with. */
 export function aliasIndex(census: Census): ReadonlyMap<string, string> {
   const index = new Map<string, string>();
@@ -223,6 +233,8 @@ export function aliasIndex(census: Census): ReadonlyMap<string, string> {
     if (entry.disposition === "implemented") index.set(entry.name, entry.name);
     else if (entry.aliases !== undefined) index.set(entry.name, entry.aliases);
   }
+  // Classes the frozen census predates resolve to themselves.
+  for (const name of POST_CENSUS_CLASSES) index.set(name, name);
   return index;
 }
 

@@ -141,6 +141,9 @@ SWEEP = {
   "int"      => { render_kind: "int", klass: FN::Int, slots: %w[node node node], bag: nil },
   "linebreak" => { render_kind: "linebreak", klass: FN::Linebreak, slots: %w[node], bag: :attributes },
   "mpadded"  => { render_kind: "mpadded", klass: FN::Mpadded, slots: %w[node], bag: nil },
+  # Mspace.new(width = nil, height = nil, depth = nil): three authored CSS
+  # lengths (plurimath#837).
+  "mspace"   => { render_kind: "mspace", klass: FN::Mspace, slots: %w[string string string], bag: nil },
   "mrow"     => { render_kind: "mrow", klass: Plurimath::Math::Formula::Mrow, slots: %w[sequence], bag: nil },
   "number"   => { render_kind: "number", klass: Plurimath::Math::Number, slots: %w[string], bag: nil },
   "oint"     => { render_kind: "oint", klass: FN::Oint, slots: %w[node node node], bag: nil },

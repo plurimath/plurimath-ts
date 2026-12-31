@@ -1108,6 +1108,32 @@ export class MrowNode extends NodeBase {
   }
 }
 
+export interface MspaceInit {
+  readonly depth?: string | null | undefined;
+  readonly height?: string | null | undefined;
+  readonly width?: string | null | undefined;
+}
+
+/**
+ * `Math::Function::Mspace` (plurimath#837): the MathML `<mspace>` token's
+ * authored width, height and depth, each `null` when absent. The constructor
+ * assigns all three unconditionally, so an omitted field materializes Ruby's
+ * `nil` rather than staying unassigned.
+ */
+export class MspaceNode extends NodeBase {
+  readonly kind = "mspace" as const;
+  readonly depth: string | null;
+  readonly height: string | null;
+  readonly width: string | null;
+
+  constructor(init: MspaceInit = {}) {
+    super();
+    this.depth = assignedValue(init.depth);
+    this.height = assignedValue(init.height);
+    this.width = assignedValue(init.width);
+  }
+}
+
 export interface NaryInit {
   readonly options?: NodeOptions | null | undefined;
   readonly parameterFour?: NodeParameter | undefined;
@@ -1809,6 +1835,7 @@ export type ConstructedMathNode =
   | LinebreakNode
   | MpaddedNode
   | MrowNode
+  | MspaceNode
   | NaryNode
   | NormNode
   | NumberNode
@@ -1881,6 +1908,7 @@ export const NODE_KINDS = [
   "linebreak",
   "mpadded",
   "mrow",
+  "mspace",
   "nary",
   "norm",
   "number",
@@ -1990,6 +2018,7 @@ export const EQUALITY_FIELDS: { readonly [K in NodeKind]: readonly string[] } = 
   linebreak: ["parameterOne"], // `linebreak?` is constant per class
   mpadded: ["options", "parameterOne"],
   mrow: ["leftRightWrapper", "value"],
+  mspace: ["depth", "height", "width"],
   nary: ["options", "parameterFour", "parameterOne", "parameterThree", "parameterTwo"],
   norm: ["parameterOne"],
   number: ["base", "miniSubSized", "miniSupSized", "value"],

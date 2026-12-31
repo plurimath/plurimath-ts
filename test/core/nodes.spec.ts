@@ -45,16 +45,49 @@ const census = readCensus();
 const implemented = census.classes.filter((entry) => entry.disposition === "implemented");
 const kinds = Object.keys(NODE_SPECS) as NodeKind[];
 
+/**
+ * Kinds the frozen 0.11.20 census predates, each with the Ruby class it
+ * models. `Math::Function::Mspace` landed in plurimath#837 after the oracle
+ * pin (the same way `Uncertainty` was carried before a re-pin); the census
+ * gains it on the next regeneration.
+ */
+const POST_CENSUS_KINDS: ReadonlyMap<NodeKind, string> = new Map([
+  ["mspace", "Math::Function::Mspace"],
+]);
+
 function camel(field: string): string {
   return field.replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase());
 }
 
 describe("census completeness", () => {
   it("gives every implemented census class exactly one node kind", () => {
-    const declared = kinds.map((kind) => NODE_SPECS[kind].rubyClass).sort();
+    const declared = kinds
+      .filter((kind) => !POST_CENSUS_KINDS.has(kind))
+      .map((kind) => NODE_SPECS[kind].rubyClass)
+      .sort();
     const censused = implemented.map((entry) => entry.name).sort();
     expect(declared).toStrictEqual(censused);
-    expect(kinds.length).toBe(census.summary.implemented);
+    expect(kinds.length).toBe((census.summary.implemented ?? 0) + POST_CENSUS_KINDS.size);
+  });
+
+  it("names each post-census kind's Ruby class, which the census does not know", () => {
+    const censused = new Set(census.classes.map((entry) => entry.name));
+    for (const [kind, rubyClass] of POST_CENSUS_KINDS) {
+      expect(kinds, kind).toContain(kind);
+      expect(NODE_SPECS[kind].rubyClass, kind).toBe(rubyClass);
+      expect(censused.has(rubyClass), rubyClass).toBe(false);
+    }
+  });
+
+  it("keeps the post-census Mspace field and equality lists sorted as Ruby sorts them", () => {
+    // `node_fields values: %i[width height depth]` declares the three plain
+    // fields; the constructor assigns all three, and `==` compares them all.
+    expect(NODE_SPECS.mspace.fields).toStrictEqual([
+      ["depth", "depth"],
+      ["height", "height"],
+      ["width", "width"],
+    ]);
+    expect(EQUALITY_FIELDS.mspace).toStrictEqual(["depth", "height", "width"]);
   });
 
   it("keeps NODE_KINDS in step with the union", () => {

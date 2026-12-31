@@ -26,6 +26,7 @@ import { renderInt } from "../../render/int/unicodemath";
 import { renderLinebreak } from "../../render/linebreak/unicodemath";
 import { renderMpadded } from "../../render/mpadded/unicodemath";
 import { renderMrow } from "../../render/mrow/unicodemath";
+import { renderMspace } from "../../render/mspace/unicodemath";
 import { renderNary } from "../../render/nary/unicodemath";
 import { renderNorm } from "../../render/norm/unicodemath";
 import { renderNumber } from "../../render/number/unicodemath";
@@ -75,6 +76,7 @@ const RENDERERS: { readonly [K in Exclude<NodeKind, "annotation">]: RenderFn<K> 
   linebreak: renderLinebreak,
   mpadded: renderMpadded,
   mrow: renderMrow,
+  mspace: renderMspace,
   nary: renderNary,
   norm: renderNorm,
   number: renderNumber,

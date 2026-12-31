@@ -70,6 +70,7 @@ const CORE_EXPORTS = [
   "MissingSymbolDataError",
   "MpaddedNode",
   "MrowNode",
+  "MspaceNode",
   "NODE_KINDS",
   "NaryNode",
   "NormNode",

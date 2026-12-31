@@ -403,6 +403,15 @@ export const NODE_FOR: Readonly<Record<string, DegenerateKind>> = {
     slots: ["node"],
     build: (s, v) => new C.MpaddedNode({ parameterOne: at(s, v, ["node"])[0] } as never),
   },
+  mspace: {
+    renderKind: "mspace",
+    rubyClass: "Plurimath::Math::Function::Mspace",
+    slots: ["string", "string", "string"],
+    build: (s, v) => {
+      const [width, height, depth] = at(s, v, ["string", "string", "string"]);
+      return new C.MspaceNode({ width, height, depth } as never);
+    },
+  },
   mrow: {
     renderKind: "mrow",
     rubyClass: "Plurimath::Math::Formula::Mrow",

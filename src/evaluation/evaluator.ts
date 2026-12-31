@@ -273,6 +273,7 @@ const DEFAULT_UNSUPPORTED_CLASS: Readonly<Record<string, string>> = {
   linebreak: "Function::Linebreak",
   mpadded: "Function::Mpadded",
   mrow: "Formula::Mrow",
+  mspace: "Function::Mspace",
   nary: "Function::Nary",
   norm: "Function::Norm",
   obrace: "Function::Obrace",

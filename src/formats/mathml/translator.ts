@@ -1057,7 +1057,7 @@ export function translate(node: MmlChild): DraftValue {
     case "Mspace": {
       const linebreak = attr(node, "linebreak");
       if (linebreak !== null && linebreak !== "") return newLinebreak(null, { linebreak });
-      return null;
+      return mspaceToMspace(node);
     }
     default:
       throw new MathmlTranslateError(`MathML element ${node.kind} has no translation`);
@@ -1439,6 +1439,31 @@ function rubyInsert(values: unknown[], index: number, item: unknown): void {
   values.splice(index, 0, item);
 }
 
+/**
+ * `mspace_to_space`'s plain arm (`translator.rb:715-735`): a non-breaking
+ * `<mspace>` keeps its authored width, height and depth on `Mspace`, and an
+ * authored `mathbackground` wraps it in a `Color` panel the way `mstyle`
+ * builds its background. `node_options` skips only a nil attribute, so an
+ * authored empty string is kept as the gem keeps it (measured on the mspace
+ * oracle: `<mspace width="" height="2ex"/>` carries `width: ""`, renders
+ * `width=""` back and spells `\hspace{}`).
+ */
+function mspaceToMspace(node: MmlNode): Draft {
+  const fields: Record<string, unknown> = {};
+  for (const name of ["width", "height", "depth"]) {
+    const value = attr(node, name);
+    if (value !== null) fields[name] = value;
+  }
+  const content = new Draft(`${FUNCTION}Mspace`, fields);
+  const background = attr(node, "mathbackground");
+  if (background !== null && background !== "") {
+    return withOptionsUnlessEmpty(binary("Color", newText(background), content), {
+      backgroundcolor: true,
+    });
+  }
+  return content;
+}
+
 function mpaddedToMpadded(node: MmlNode): Draft {
   const options: Record<string, unknown> = {};
   for (const name of ["height", "depth", "width", "lspace", "rspace", "voffset"]) {
@@ -1521,6 +1546,16 @@ const CARRIERS: ReadonlyMap<string, readonly [string, string]> = new Map(
   MATHML_CARRIERS.map(([cls, carrier, disposition]) => [cls, [carrier, disposition]] as const),
 );
 
+/**
+ * Classes the gem builds that the frozen 0.11.20 census predates (the
+ * generated `MATHML_CARRIERS` is measured at that oracle). `Mspace` is the
+ * MathML reader's typed space token (plurimath#837): no alias, its own
+ * `Math::Function::Mspace` class.
+ */
+const POST_CENSUS_CARRIERS: ReadonlyMap<string, readonly [string, string]> = new Map([
+  ["Math::Function::Mspace", ["Math::Function::Mspace", "implemented"] as const],
+]);
+
 const KIND_BY_CARRIER: ReadonlyMap<string, NodeKind> = new Map(
   (Object.keys(NODE_SPECS) as NodeKind[]).map((kind) => [
     `Math::${NODE_SPECS[kind].rubyClass.replace(/^Math::/, "")}`,
@@ -1530,7 +1565,7 @@ const KIND_BY_CARRIER: ReadonlyMap<string, NodeKind> = new Map(
 
 function carrierOf(cls: string): { kind: NodeKind; identity?: string } {
   if (cls.startsWith(SYMBOLS)) return { kind: "symbol", identity: cls.slice(SYMBOLS.length) };
-  const entry = CARRIERS.get(cls);
+  const entry = CARRIERS.get(cls) ?? POST_CENSUS_CARRIERS.get(cls);
   if (entry === undefined) throw new Error(`mathml translator: no carrier for ${cls}`);
   const [carrier, disposition] = entry;
   if (disposition === "deferred") {

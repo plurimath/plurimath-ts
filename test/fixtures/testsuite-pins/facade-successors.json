@@ -1,6 +1,6 @@
 {
   "schema": "plurimath.ts-facade-successor-pins/1",
-  "testsuite_commit": "c9751263a542427193eb634f79873c23a918c4c8",
+  "testsuite_commit": "267da23c852332955a7dbd5af0178b9795be556b",
   "note": "The facade successor profiles this port selects, by name: a gem output change is recorded in plurimath-testsuite as a profile under contracts/facade, and nothing is selected implicitly (plurimath-testsuite docs/facade-successors.adoc). Each profile is a byte-identical copy of the testsuite's file, taken at the commit the pin records, which this port's corpus pin predates; every source the profile names is checked against the pinned corpus bytes. A new version of a profile is selected in place of the version it re-measures, never beside it. JSON, not YAML: scripts/check-testsuite-pins.rb reads every *.yml beside this file as a stage pin.",
   "profiles": [
     {

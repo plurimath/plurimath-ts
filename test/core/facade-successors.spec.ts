@@ -140,7 +140,7 @@ describe("the facade successor pin", () => {
       "reader-mstack-geometry-v1",
       "reader-mfenced-separators-v2",
     ]);
-    expect(pin.testsuiteCommit).toBe("c9751263a542427193eb634f79873c23a918c4c8");
+    expect(pin.testsuiteCommit).toBe("267da23c852332955a7dbd5af0178b9795be556b");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }

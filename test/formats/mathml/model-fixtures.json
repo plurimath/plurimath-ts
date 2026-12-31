@@ -830,7 +830,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lround",
                   "fields": {
@@ -877,7 +879,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lsquare",
                   "fields": {
@@ -943,7 +947,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -1011,7 +1017,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -1067,7 +1075,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lround",
                   "fields": {
@@ -1117,7 +1127,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lsquare",
                   "fields": {
@@ -1170,7 +1182,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lround",
                   "fields": {
@@ -1223,7 +1237,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lsquare",
                   "fields": {
@@ -1300,7 +1316,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -1455,7 +1473,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -1508,7 +1528,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -1543,7 +1565,9 @@
                                     {
                                       "class": "Math::Function::Fenced",
                                       "fields": {
-                                        "options": {},
+                                        "options": {
+                                          "separators": ","
+                                        },
                                         "parameter_one": {
                                           "class": "Math::Symbols::Paren::Lround",
                                           "fields": {
@@ -1620,7 +1644,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -1709,7 +1735,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -1798,7 +1826,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -1833,7 +1863,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lsquare",
                         "fields": {
@@ -1906,7 +1938,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -1986,7 +2020,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2099,7 +2135,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2140,7 +2178,9 @@
                                     {
                                       "class": "Math::Function::Fenced",
                                       "fields": {
-                                        "options": {},
+                                        "options": {
+                                          "separators": ","
+                                        },
                                         "parameter_one": {
                                           "class": "Math::Symbols::Paren::Lround",
                                           "fields": {
@@ -2314,7 +2354,9 @@
                                     {
                                       "class": "Math::Function::Fenced",
                                       "fields": {
-                                        "options": {},
+                                        "options": {
+                                          "separators": ","
+                                        },
                                         "parameter_one": {
                                           "class": "Math::Symbols::Paren::Lround",
                                           "fields": {
@@ -2400,7 +2442,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2504,7 +2548,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2608,7 +2654,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2711,7 +2759,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2785,7 +2835,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2847,7 +2899,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2909,7 +2963,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -2971,7 +3027,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -3050,7 +3108,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -3172,7 +3232,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -3234,7 +3296,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -3326,7 +3390,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -3388,7 +3454,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -3480,7 +3548,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -6883,7 +6953,9 @@
                       {
                         "class": "Math::Function::Fenced",
                         "fields": {
-                          "options": {},
+                          "options": {
+                            "separators": ","
+                          },
                           "parameter_one": {
                             "class": "Math::Symbols::Paren::Lround",
                             "fields": {
@@ -6983,7 +7055,9 @@
                       {
                         "class": "Math::Function::Fenced",
                         "fields": {
-                          "options": {},
+                          "options": {
+                            "separators": ","
+                          },
                           "parameter_one": {
                             "class": "Math::Symbols::Paren::Lround",
                             "fields": {
@@ -7111,7 +7185,9 @@
                       {
                         "class": "Math::Function::Fenced",
                         "fields": {
-                          "options": {},
+                          "options": {
+                            "separators": ","
+                          },
                           "parameter_one": {
                             "class": "Math::Symbols::Paren::Lround",
                             "fields": {
@@ -7211,7 +7287,9 @@
                       {
                         "class": "Math::Function::Fenced",
                         "fields": {
-                          "options": {},
+                          "options": {
+                            "separators": ","
+                          },
                           "parameter_one": {
                             "class": "Math::Symbols::Paren::Lround",
                             "fields": {
@@ -9653,7 +9731,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lround",
                   "fields": {
@@ -9732,7 +9812,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lround",
                   "fields": {
@@ -9776,7 +9858,9 @@
                                     {
                                       "class": "Math::Function::Fenced",
                                       "fields": {
-                                        "options": {},
+                                        "options": {
+                                          "separators": ","
+                                        },
                                         "parameter_one": {
                                           "class": "Math::Symbols::Paren::Lround",
                                           "fields": {
@@ -9835,7 +9919,9 @@
                                     {
                                       "class": "Math::Function::Fenced",
                                       "fields": {
-                                        "options": {},
+                                        "options": {
+                                          "separators": ","
+                                        },
                                         "parameter_one": {
                                           "class": "Math::Symbols::Paren::Lround",
                                           "fields": {
@@ -12311,7 +12397,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -12516,7 +12604,9 @@
                             {
                               "class": "Math::Function::Fenced",
                               "fields": {
-                                "options": {},
+                                "options": {
+                                  "separators": ","
+                                },
                                 "parameter_one": {
                                   "class": "Math::Symbols::Paren::Lsquare",
                                   "fields": {
@@ -12848,7 +12938,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -12972,7 +13064,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -13602,7 +13696,9 @@
                             {
                               "class": "Math::Function::Fenced",
                               "fields": {
-                                "options": {},
+                                "options": {
+                                  "separators": ","
+                                },
                                 "parameter_one": {
                                   "class": "Math::Symbols::Paren::Lround",
                                   "fields": {
@@ -13775,7 +13871,9 @@
                             {
                               "class": "Math::Function::Fenced",
                               "fields": {
-                                "options": {},
+                                "options": {
+                                  "separators": ","
+                                },
                                 "parameter_one": {
                                   "class": "Math::Symbols::Paren::Lround",
                                   "fields": {
@@ -13925,7 +14023,9 @@
                             {
                               "class": "Math::Function::Fenced",
                               "fields": {
-                                "options": {},
+                                "options": {
+                                  "separators": ","
+                                },
                                 "parameter_one": {
                                   "class": "Math::Symbols::Paren::Lround",
                                   "fields": {
@@ -14085,7 +14185,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -14178,7 +14280,9 @@
                         {
                           "class": "Math::Function::Fenced",
                           "fields": {
-                            "options": {},
+                            "options": {
+                              "separators": ","
+                            },
                             "parameter_one": {
                               "class": "Math::Symbols::Paren::Lround",
                               "fields": {
@@ -14240,7 +14344,9 @@
                               {
                                 "class": "Math::Function::Fenced",
                                 "fields": {
-                                  "options": {},
+                                  "options": {
+                                    "separators": ","
+                                  },
                                   "parameter_one": {
                                     "class": "Math::Symbols::Paren::Lround",
                                     "fields": {
@@ -14660,7 +14766,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -14766,7 +14874,9 @@
                   {
                     "class": "Math::Function::Fenced",
                     "fields": {
-                      "options": {},
+                      "options": {
+                        "separators": ","
+                      },
                       "parameter_one": {
                         "class": "Math::Symbols::Paren::Lround",
                         "fields": {
@@ -14833,7 +14943,9 @@
                           "parameter_one": {
                             "class": "Math::Function::Fenced",
                             "fields": {
-                              "options": {},
+                              "options": {
+                                "separators": ","
+                              },
                               "parameter_one": {
                                 "class": "Math::Symbols::Paren::Lround",
                                 "fields": {
@@ -15116,7 +15228,9 @@
                 "parameter_two": {
                   "class": "Math::Function::Fenced",
                   "fields": {
-                    "options": {},
+                    "options": {
+                      "separators": ","
+                    },
                     "parameter_one": {
                       "class": "Math::Symbols::Paren::Lcurly",
                       "fields": {
@@ -15228,7 +15342,9 @@
                 "parameter_two": {
                   "class": "Math::Function::Fenced",
                   "fields": {
-                    "options": {},
+                    "options": {
+                      "separators": ","
+                    },
                     "parameter_one": {
                       "class": "Math::Symbols::Paren::Lcurly",
                       "fields": {

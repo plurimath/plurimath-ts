@@ -1391,7 +1391,7 @@ function mfencedToFenced(node: MmlNode): Draft {
         ? resolveToken("")
         : null
       : resolveToken(String(closeValue)),
-    separators === null ? {} : { separators },
+    separators === null ? { separators: "," } : { separators },
   );
 }
 

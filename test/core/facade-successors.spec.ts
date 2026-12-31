@@ -133,13 +133,14 @@ describe("the facade successor pin", () => {
     const pin = readFacadeSuccessorPins();
     expect(pin.schema).toBe(PINS_SCHEMA);
     expect(pin.profiles.map((entry) => entry.name)).toStrictEqual([
-      "writer-omml-conformance-v2",
+      "writer-omml-conformance-v3",
       "writer-escaped-brace-v2",
-      "writer-text-entities-v1",
+      "writer-text-entities-v2",
       "reader-mpadded-spacing-v1",
       "reader-mstack-geometry-v1",
+      "reader-mfenced-separators-v2",
     ]);
-    expect(pin.testsuiteCommit).toBe("298962d9acb4cc29133ec6681d450dc40ac4434f");
+    expect(pin.testsuiteCommit).toBe("267da23c852332955a7dbd5af0178b9795be556b");
     for (const entry of pin.profiles) {
       expect(entry.path).toBe(`test/fixtures/testsuite-pins/facade/${entry.name}.json`);
     }
@@ -167,18 +168,23 @@ describe("the facade successor pin", () => {
 describe("the selected profiles, against the pinned corpus", () => {
   const selection = selectFacadeSuccessors(loadPinnedCorpus());
 
-  it("supersede 106 corpus rows and name 88 renderer rows and one observation they do not replay", () => {
+  it("supersede 148 corpus rows and name 88 renderer rows and five observations they do not replay", () => {
     expect(selection.profiles).toStrictEqual([
-      "writer-omml-conformance-v2",
+      "writer-omml-conformance-v3",
       "writer-escaped-brace-v2",
-      "writer-text-entities-v1",
+      "writer-text-entities-v2",
       "reader-mpadded-spacing-v1",
       "reader-mstack-geometry-v1",
+      "reader-mfenced-separators-v2",
     ]);
-    expect(selection.byFrozenId.size).toBe(106);
+    expect(selection.byFrozenId.size).toBe(148);
     expect(selection.rendererRows).toHaveLength(88);
     expect(selection.observationRows).toStrictEqual([
-      "mathml-authored-parser-115-writer-text-entities-v1",
+      "mathml-authored-parser-115-writer-text-entities-v2",
+      "mathml-authored-parser-294-reader-mfenced-separators-v2",
+      "mathml-authored-parser-349-reader-mfenced-separators-v2",
+      "mathml-authored-section-4-393-reader-mfenced-separators-v2",
+      "mathml-authored-section-4-642-reader-mfenced-separators-v2",
     ]);
   });
 
@@ -196,7 +202,15 @@ describe("the selected profiles, against the pinned corpus", () => {
     const five = ["asciimath", "html", "mathml", "omml", "unicodemath"];
     const text = ["asciimath", "latex"];
     const widened = ["asciimath", "latex", "omml"];
-    const tally = { conformance: 0, widened: 0, text: 0, escaped: 0, mpadded: 0, mstack: 0 };
+    const tally = {
+      conformance: 0,
+      widened: 0,
+      text: 0,
+      escaped: 0,
+      mpadded: 0,
+      mstack: 0,
+      mfenced: 0,
+    };
     for (const [id, successor] of selection.byFrozenId) {
       const entry = frozen.get(id);
       if (entry === undefined) throw new Error(`${id}: not a frozen row`);
@@ -223,7 +237,12 @@ describe("the selected profiles, against the pinned corpus", () => {
         // The mstack reader change moves the model and the mathml target alone.
         expect(changed, id).toStrictEqual(["mathml"]);
         tally.mstack += 1;
-      } else if (successor.profile === "writer-text-entities-v1") {
+      } else if (successor.profile === "reader-mfenced-separators-v2") {
+        // The mfenced reader change moves the model alone: no writer spells
+        // the separator option yet.
+        expect(changed, id).toStrictEqual([]);
+        tally.mfenced += 1;
+      } else if (successor.profile === "writer-text-entities-v2") {
         expect(changed, id).toStrictEqual(text);
         tally.text += 1;
       } else if (changed.includes("latex")) {
@@ -241,6 +260,7 @@ describe("the selected profiles, against the pinned corpus", () => {
       escaped: 1,
       mpadded: 1,
       mstack: 8,
+      mfenced: 42,
     });
   });
 
@@ -263,11 +283,28 @@ describe("the selected profiles, against the pinned corpus", () => {
     const mstack = selection.byFrozenId.get("mathml-partial-017");
     if (mstack?.model === undefined) throw new Error("the mstack successor carries no model");
     expect(JSON.stringify(mstack.model)).toContain('"position":1');
+    const mfenced = selection.byFrozenId.get("mathml-fences-005");
+    if (mfenced?.model === undefined) throw new Error("the mfenced successor carries no model");
+    expect(JSON.stringify(mfenced.model)).toContain('"separators":","');
+    // Nine rows already superseded by writer profiles move their model too,
+    // so their re-versioned profiles carry the reader's model as well.
+    const supersededWithReaderModel = new Set([
+      "mathml-over-under-029",
+      "mathml-over-under-030",
+      "mathml-over-under-032",
+      "mathml-over-under-033",
+      "mathml-fences-018",
+      "mathml-fences-019",
+      "mathml-fences-020",
+      "mathml-fences-026",
+    ]);
     for (const [id, successor] of selection.byFrozenId) {
       if (
         id !== "latex-fence-curly-escaped" &&
         id !== "mathml-layout-011" &&
-        successor.profile !== "reader-mstack-geometry-v1"
+        !supersededWithReaderModel.has(id) &&
+        successor.profile !== "reader-mstack-geometry-v1" &&
+        successor.profile !== "reader-mfenced-separators-v2"
       ) {
         expect(successor.model).toBeUndefined();
       }
@@ -451,6 +488,48 @@ describe("a written profile", () => {
       /expected exactly one frozen source row/,
     );
   });
+
+  it("selects a reader's model-only corpus successor, keeping the frozen outcomes", () => {
+    const model = { class: "Math::Formula", fields: { value: [] } };
+    const selection = select(profile([{ id: `nary-1-${NAME}`, source: SOURCE, model }]));
+    const selected = selection.byFrozenId.get("nary-1");
+
+    expect(selected?.expected.get("omml")).toBe("<m:oMathPara>old</m:oMathPara>");
+    expect(selected?.refusals.size).toBe(0);
+    expect(selected?.model).toStrictEqual(model);
+  });
+
+  it("refuses a model-only successor on a non-corpus source or beside another kind", () => {
+    const model = { class: "Math::Formula", fields: { value: [] } };
+    const renderer = {
+      path: "fixtures/renderer-expectations.yaml",
+      id: "renderer-x",
+      sha256: "0".repeat(64),
+    };
+    expect(() =>
+      select(profile([{ id: `renderer-x-${NAME}`, source: renderer, model }]), []),
+    ).toThrow(/model successor must reference a corpus row/);
+
+    const combined = {
+      id: `nary-1-${NAME}`,
+      source: SOURCE,
+      model,
+      refusals: [
+        {
+          // biome-ignore lint/style/useNamingConvention: the profile's wire name
+          render_slot: "v1",
+          // biome-ignore lint/style/useNamingConvention: the profile's wire name
+          assertion_line: 1,
+          // biome-ignore lint/style/useNamingConvention: the profile's wire name
+          error_class: "Plurimath::Math::ParseError",
+          message: "x",
+        },
+      ],
+    };
+    expect(() => select(profile([combined]))).toThrow(
+      /model successor must be an output successor or stand alone/,
+    );
+  });
 });
 
 describe("a renderer successor", () => {
@@ -534,5 +613,46 @@ describe("a render observation", () => {
         [],
       ),
     ).toThrow(/render observation must reference a parser fixture/);
+  });
+});
+
+describe("a model observation", () => {
+  const parser = {
+    path: "fixtures/xml-parser-expectations.yaml",
+    id: "mathml-authored-parser-1",
+    sha256: "0".repeat(64),
+  };
+
+  it("is counted by name, never applied", () => {
+    const selection = select(
+      profile([
+        {
+          id: `mathml-authored-parser-1-${NAME}`,
+          source: parser,
+          // biome-ignore lint/style/useNamingConvention: the profile's wire name
+          model_observation: { parse_id: "subject", expected: {} },
+        },
+      ]),
+      [],
+    );
+    expect(selection.byFrozenId.size).toBe(0);
+    expect(selection.rendererRows).toStrictEqual([]);
+    expect(selection.observationRows).toStrictEqual([`mathml-authored-parser-1-${NAME}`]);
+  });
+
+  it("refuses one naming another file", () => {
+    expect(() =>
+      select(
+        profile([
+          {
+            id: `mathml-authored-parser-1-${NAME}`,
+            source: { ...parser, path: "fixtures/other.yaml" },
+            // biome-ignore lint/style/useNamingConvention: the profile's wire name
+            model_observation: { parse_id: "subject", expected: {} },
+          },
+        ]),
+        [],
+      ),
+    ).toThrow(/model observation must reference a parser fixture/);
   });
 });

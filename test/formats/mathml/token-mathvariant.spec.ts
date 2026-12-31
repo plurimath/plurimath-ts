@@ -1,11 +1,12 @@
+/** biome-ignore-all lint/style/useNamingConvention: expected models carry the gem's
+ * field names (`parameter_one`). */
 // MathML 3 gives mathvariant to every token element: mn, mtext and ms wrap
 // their token in the FontStyle class the way mi and mo do.
 import { describe, expect, it } from "vitest";
 import { normalize } from "../../../src/core/index";
 import { parseMathml } from "../../../src/formats/mathml/index";
 
-const MATH = (body: string) =>
-  `<math xmlns="http://www.w3.org/1998/Math/MathML">${body}</math>`;
+const MATH = (body: string) => `<math xmlns="http://www.w3.org/1998/Math/MathML">${body}</math>`;
 
 type Node = {
   class: string;
@@ -16,7 +17,9 @@ function first(input: string): Node {
   const model = normalize(parseMathml(input)) as unknown as {
     fields: { value: Node[] };
   };
-  return model.fields.value[0]!;
+  const [node] = model.fields.value;
+  if (node === undefined) throw new Error(`${input}: no top-level value`);
+  return node;
 }
 
 describe("token mathvariant", () => {

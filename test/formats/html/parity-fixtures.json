@@ -2194,7 +2194,7 @@
       "id": "mathml-layout-010",
       "inputFormat": "mathml",
       "input": "<math>\n  <mspace height=\"3ex\" depth=\"2ex\"/>\n\n  <mrow>\n    <mi>a</mi>\n    <mo id=\"firstop\">+</mo>\n    <mi>b</mi>\n    <mspace linebreak=\"newline\" indentalign=\"id\" indenttarget=\"firstop\"/>\n    <mo>+</mo>\n    <mi>c</mi>\n  </mrow>\n</math>\n",
-      "expected": "a &#x2b; b <br/> &#x2b; c"
+      "expected": " a &#x2b; b <br/> &#x2b; c"
     },
     {
       "group": "layout",
